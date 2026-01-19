@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design & Workflows - Digital Memory Journal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .design-card {
+            border: 2px solid #000;
+            transition: all 0.3s ease;
+        }
+
+        .design-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: #000;
+            transition: width 0.5s ease;
+        }
+
+        /* Wireframe Styles */
+        .wireframe {
+            aspect-ratio: 9/19.5;
+            background: #fff;
+            border: 3px solid #000;
+            position: relative;
+            margin: 0 auto 16px;
+            max-width: 200px;
+        }
+
+        .sketch-line {
+            stroke: #000;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+        }
+
+        .sketch-fill {
+            fill: #f1f5f9;
+            stroke: #000;
+            stroke-width: 2;
+        }
+
+        .sketch-text {
+            font-family: 'Courier New', monospace;
+            font-size: 6px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50">
+
+    <!-- Header -->
+    <header class="border-b-2 border-black bg-white sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <a href="index.html" class="text-xl font-bold hover:underline">← Back to Home</a>
+                <div class="text-right">
+                    <p class="text-sm font-semibold">Combined Design Document</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Workflows Section -->
+    <section class="max-w-7xl mx-auto px-6 py-16">
+        <div class="text-center mb-12">
+            <div
+                class="inline-block px-4 py-2 bg-black text-white text-xs font-semibold tracking-wide mb-4 rounded-full">
+                PART 1: WORKFLOWS
+            </div>
+            <h1 class="text-5xl font-bold mb-4">6 Workflow Concepts</h1>
+            <p class="text-xl text-slate-600 max-w-3xl mx-auto">
+                Diverse workflow ideas generated before evaluating feasibility, exploring different approaches to memory
+                journaling
+            </p>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="tab-contents space-y-8">
+            <!-- Workflow 1 -->
+            <div class="tab-content bg-white border-2 border-black p-8">
+                <div class="flex items-start justify-between mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold mb-2">Quick Capture Journal</h2>
+                        <p class="text-slate-600">Speed-focused capture with minimal friction</p>
+                    </div>
+                    <div class="text-5xl">⚡</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Core Concept</h3>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            A workflow prioritized purely for speed. The interface gets out of the way to let the user
+                            capture the moment instantly. Organization happens later or is deprioritized.
+                        </p>
+
+                        <h4 class="font-semibold mb-2">Key Features:</h4>
+                        <ul class="space-y-2 text-sm text-slate-700">
+                            <li>• Instant camera launch</li>
+                            <li>• Minimal UI distractions (75% preview)</li>
+                            <li>• One-tap save</li>
+                            <li>• Bottom sheet for optional details</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <div class="bg-green-50 border-2 border-green-600 p-4 mb-4">
+                            <p class="font-semibold text-green-800 mb-2">✓ Pros</p>
+                            <ul class="text-sm space-y-1 text-green-700">
+                                <li>• Highest capture speed (9/10)</li>
+                                <li>• Never miss a fleeting moment</li>
+                                <li>• Extremely simple mental model</li>
+                                <li>• Reduce friction to zero</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-red-50 border-2 border-red-600 p-4">
+                            <p class="font-semibold text-red-800 mb-2">✗ Cons</p>
+                            <ul class="text-sm space-y-1 text-red-700">
+                                <li>• Low discoverability (6/10)</li>
+                                <li>• Risk of disorganized "photo dump"</li>
+                                <li>• Requires cleanup later</li>
+                                <li>• Limited initial context</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t-2 border-slate-200 pt-6">
+                    <h4 class="font-semibold mb-3">Best For:</h4>
+                    <p class="text-sm text-slate-700">Busy users (like Priya) who prioritize speed over organization and
+                        want to capture moments before they pass.</p>
+                </div>
+            </div>
+
+            <!-- Workflow 2 -->
+            <div class="tab-content bg-white border-2 border-black p-8">
+                <div class="flex items-start justify-between mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold mb-2">Intelligent Collections</h2>
+                        <p class="text-slate-600">AI-powered organization visualized as layers</p>
+                    </div>
+                    <div class="text-5xl">🧩</div>
+                </div>
+                <div class="grid grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Core Concept</h3>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            AI automatically analyzes the scene and offers "Floating Layers" of context (people, places,
+                            events).
+                            Users can interact with these layers to organize memories without typing.
+                        </p>
+                        <h4 class="font-semibold mb-2">Key Features:</h4>
+                        <ul class="space-y-2 text-sm text-slate-700">
+                            <li>• Real-time AI scene detection</li>
+                            <li>• Floating tags ("3 people", "Birthday")</li>
+                            <li>• Spatial organization of metadata</li>
+                            <li>• Zero-effort categorization</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="bg-green-50 border-2 border-green-600 p-4 mb-4">
+                            <p class="font-semibold text-green-800 mb-2">✓ Pros</p>
+                            <ul class="text-sm space-y-1 text-green-700">
+                                <li>• High visual appeal (9/10)</li>
+                                <li>• Eliminates manual tagging drudgery</li>
+                                <li>• Instant context awareness</li>
+                                <li>• Feels magical and premium</li>
+                            </ul>
+                        </div>
+                        <div class="bg-red-50 border-2 border-red-600 p-4">
+                            <p class="font-semibold text-red-800 mb-2">✗ Cons</p>
+                            <ul class="text-sm space-y-1 text-red-700">
+                                <li>• Higher learning curve (5/10)</li>
+                                <li>• Can feel cluttered if not managed</li>
+                                <li>• Reliance on AI accuracy</li>
+                                <li>• May obscure the photo preview</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t-2 border-slate-200 pt-6">
+                    <h4 class="font-semibold mb-3">Best For:</h4>
+                    <p class="text-sm text-slate-700">Tech-forward users who want their journal to organize itself and
+                        appreciate a visually rich interface.</p>
+                </div>
+            </div>
+
+            <!-- Workflow 3 -->
+            <div class="tab-content bg-white border-2 border-black p-8">
+                <div class="flex items-start justify-between mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold mb-2">Structured Reflection</h2>
+                        <p class="text-slate-600">Deliberate switching between capture formats</p>
+                    </div>
+                    <div class="text-5xl">💭</div>
+                </div>
+                <div class="grid grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Core Concept</h3>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            App provides explicitly distinct modes for Photo, Text, Voice, and Video.
+                            Users deliberately choose their medium, encouraging structured and intentional reflection.
+                        </p>
+                        <h4 class="font-semibold mb-2">Key Features:</h4>
+                        <ul class="space-y-2 text-sm text-slate-700">
+                            <li>• Top tab bar for mode switching</li>
+                            <li>• dedicated "Text Mode" for long-form journaling</li>
+                            <li>• Clear indication of current state</li>
+                            <li>• Encourages multi-modal entries</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="bg-green-50 border-2 border-green-600 p-4 mb-4">
+                            <p class="font-semibold text-green-800 mb-2">✓ Pros</p>
+                            <ul class="text-sm space-y-1 text-green-700">
+                                <li>• Excellent for multi-format support (9/10)</li>
+                                <li>• Very clear discoverability (9/10)</li>
+                                <li>• Reduces ambiguity</li>
+                                <li>• Familiar UI pattern</li>
+                            </ul>
+                        </div>
+                        <div class="bg-red-50 border-2 border-red-600 p-4">
+                            <p class="font-semibold text-red-800 mb-2">✗ Cons</p>
+                            <ul class="text-sm space-y-1 text-red-700">
+                                <li>• Wastes screen space on tabs</li>
+                                <li>• Less immersive preview</li>
+                                <li>• Higher cognitive load to choose mode</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t-2 border-slate-200 pt-6">
+                    <h4 class="font-semibold mb-3">Best For:</h4>
+                    <p class="text-sm text-slate-700">Journalers (like Arjun) who want specific tools for specific
+                        moments (e.g., Audio for ranting, Text for diary).</p>
+                </div>
+            </div>
+
+            <!-- Workflow 4 -->
+            <div class="tab-content bg-white border-2 border-black p-8">
+                <div class="flex items-start justify-between mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold mb-2">Review Flow</h2>
+                        <p class="text-slate-600">Rapid curation of pending memories</p>
+                    </div>
+                    <div class="text-5xl">👆</div>
+                </div>
+                <div class="grid grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Core Concept</h3>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            Gamified "Tinder-style" review process. Pending memories (from auto-capture or drafts)
+                            are presented as a stack of cards for quick Accept (Swipe Right) or Reject (Swipe Left)
+                            decisions.
+                        </p>
+                        <h4 class="font-semibold mb-2">Key Features:</h4>
+                        <ul class="space-y-2 text-sm text-slate-700">
+                            <li>• Card stack interface</li>
+                            <li>• Gestural interaction (Swipe L/R)</li>
+                            <li>• Rapid fire decision making</li>
+                            <li>• "Inbox Zero" for memories</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="bg-green-50 border-2 border-green-600 p-4 mb-4">
+                            <p class="font-semibold text-green-800 mb-2">✓ Pros</p>
+                            <ul class="text-sm space-y-1 text-green-700">
+                                <li>• Highly engaging (8/10)</li>
+                                <li>• Makes curation fun, not a chore</li>
+                                <li>• Very mobile-native interaction</li>
+                                <li>• Efficient for batch processing</li>
+                            </ul>
+                        </div>
+                        <div class="bg-red-50 border-2 border-red-600 p-4">
+                            <p class="font-semibold text-red-800 mb-2">✗ Cons</p>
+                            <ul class="text-sm space-y-1 text-red-700">
+                                <li>• Accidental swipes likely</li>
+                                <li>• Hard to edit details while swiping</li>
+                                <li>• Reduces thoughtful reflection</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t-2 border-slate-200 pt-6">
+                    <h4 class="font-semibold mb-3">Best For:</h4>
+                    <p class="text-sm text-slate-700">Users who capture frequently or use auto-capture and need a fast
+                        way to curate the best shots at the end of the day.</p>
+                </div>
+            </div>
+
+            <!-- Workflow 5 -->
+            <div class="tab-content bg-white border-2 border-black p-8">
+                <div class="flex items-start justify-between mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold mb-2">Social Context</h2>
+                        <p class="text-slate-600">Shared spaces for collective memory building (No direct UI match)</p>
+                    </div>
+                    <div class="text-5xl">👥</div>
+                </div>
+                <div class="grid grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Core Concept</h3>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            Memories built collaboratively. While not visualized as a specific capture screen,
+                            this workflow underpins the "People" tags in the Hybrid model.
+                        </p>
+                        <h4 class="font-semibold mb-2">Key Features:</h4>
+                        <ul class="space-y-2 text-sm text-slate-700">
+                            <li>• Shared memory boards</li>
+                            <li>• Invite contributors</li>
+                            <li>• Comments & reactions</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="bg-gray-100 border-2 border-gray-400 p-4 mb-4">
+                            <p class="font-semibold text-gray-800 mb-2">ℹ Note</p>
+                            <p class="text-sm text-gray-700">
+                                This workflow represents a backend/social layer rather than a specific capture
+                                interaction mode.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t-2 border-slate-200 pt-6">
+                    <h4 class="font-semibold mb-3">Best For:</h4>
+                    <p class="text-sm text-slate-700">Social users who value group experiences.</p>
+                </div>
+            </div>
+
+            <!-- Workflow 6 - SELECTED -->
+            <div class="tab-content bg-white border-2 border-black p-8">
+                <div class="flex items-start justify-between mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold mb-2">Conversational Assistant ⭐</h2>
+                        <p class="text-slate-600">Natural language interaction for hybrid capture</p>
+                    </div>
+                    <div class="text-5xl">💬</div>
+                </div>
+                <div class="bg-green-100 border-2 border-green-600 p-4 mb-6">
+                    <p class="text-center font-bold text-green-800 text-lg">✓ WINNER: MATCHES DESIGN 6</p>
+                </div>
+                <div class="grid grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Core Concept</h3>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            The assistant provides suggestions (like tags in "Floating Layers") but allows natural
+                            language
+                            refinement. It combines the speed of "Quick Capture" with the intelligence of "Intelligent
+                            Collections".
+                        </p>
+                        <h4 class="font-semibold mb-2">Key Features:</h4>
+                        <ul class="space-y-2 text-sm text-slate-700">
+                            <li>• AI auto-tags with chat override</li>
+                            <li>• "Smart Suggestions" card</li>
+                            <li>• Progressive disclosure of UI</li>
+                            <li>• Unifies all other workflows</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="bg-green-50 border-2 border-green-600 p-4 mb-4">
+                            <p class="font-semibold text-green-800 mb-2">✓ Pros</p>
+                            <ul class="text-sm space-y-1 text-green-700">
+                                <li>• Best of all worlds</li>
+                                <li>• High flexibility & Speed</li>
+                                <li>• Natural interaction model</li>
+                                <li>• Feels futuristic</li>
+                            </ul>
+                        </div>
+                        <div class="bg-yellow-50 border-2 border-yellow-600 p-4">
+                            <p class="font-semibold text-yellow-800 mb-2">⚠ Challenges</p>
+                            <ul class="text-sm space-y-1 text-yellow-700">
+                                <li>• Requires robust NLP</li>
+                                <li>• Must not feel "chatty" or slow</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t-2 border-slate-200 pt-6">
+                    <h4 class="font-semibold mb-3">Why Selected:</h4>
+                    <p class="text-sm text-slate-700 mb-4">
+                        This workflow perfectly matches the final "Conversational AI" design. It provides the mechanisms
+                        to support Priya (speed), Arjun (depth), and Meera (social) within a single, adaptive interface.
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-4 text-sm">
+                        <div class="bg-red-50 p-3 rounded border border-red-200">
+                            <p class="font-semibold text-red-800">Priya</p>
+                            <p class="text-xs text-red-700">Accepts AI defaults (1-tap)</p>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded border border-blue-200">
+                            <p class="font-semibold text-blue-800">Arjun</p>
+                            <p class="text-xs text-blue-700">Replies with voice note</p>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded border border-green-200">
+                            <p class="font-semibold text-green-800">Meera</p>
+                            <p class="text-xs text-green-700">Tags friends via chat</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evaluation Criteria -->
+        <div class="bg-black text-white p-8 mt-12 mb-16">
+            <h2 class="text-3xl font-bold mb-6">Evaluation Criteria</h2>
+            <div class="grid grid-cols-5 gap-4 text-sm">
+                <div>
+                    <p class="font-semibold mb-2 text-slate-300">Capture Speed</p>
+                    <p class="text-xs text-slate-400">Time to capture moment</p>
+                </div>
+                <div>
+                    <p class="font-semibold mb-2 text-slate-300">Organization</p>
+                    <p class="text-xs text-slate-400">How memories are structured</p>
+                </div>
+                <div>
+                    <p class="font-semibold mb-2 text-slate-300">Discoverability</p>
+                    <p class="text-xs text-slate-400">Ease of finding memories</p>
+                </div>
+                <div>
+                    <p class="font-semibold mb-2 text-slate-300">Flexibility</p>
+                    <p class="text-xs text-slate-400">Adapts to user needs</p>
+                </div>
+                <div>
+                    <p class="font-semibold mb-2 text-slate-300">Scalability</p>
+                    <p class="text-xs text-slate-400">Handles thousands of entries</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center py-8">
+            <a href="#screens"
+                class="text-xl font-bold border-b-2 border-black pb-1 hover:text-slate-600 transition-colors">
+                ↓ Scroll to Screen Designs
+            </a>
+        </div>
+    </section>
+
+    <div id="screens" class="border-t-4 border-black my-8"></div>
+
+    <section class="max-w-7xl mx-auto px-6 py-16">
+        <div class="text-center mb-12">
+            <div
+                class="inline-block px-4 py-2 bg-black text-white text-xs font-semibold tracking-wide mb-4 rounded-full">
+                PART 2: SCREEN DESIGNS
+            </div>
+            <h1 class="text-5xl font-bold mb-4">6 Screen Design Variations</h1>
+            <p class="text-xl text-slate-600 max-w-3xl mx-auto">
+                Diverse interface concepts for the Memory Capture screen, each emphasizing different interaction
+                patterns
+            </p>
+        </div>
+
+        <!-- Screen Gallery -->
+        <div class="grid grid-cols-3 gap-6 mb-16">
+            <!-- Design 1 -->
+            <div class="design-card bg-white p-6">
+                <div class="text-4xl mb-3 text-center">📸</div>
+                <h3 class="text-xl font-bold mb-2 text-center">Center-Stage Capture</h3>
+                <p class="text-sm text-slate-600 mb-4 text-center">Maximized preview with minimal UI</p>
+
+                <!-- Wireframe Sketch -->
+                <div class="wireframe bg-slate-50">
+                    <svg width="100%" height="100%" viewBox="0 0 180 390">
+                        <!-- Header -->
+                        <rect x="10" y="10" width="160" height="30" class="sketch-fill" />
+                        <text x="90" y="28" text-anchor="middle" class="sketch-text">PREVIEW</text>
+
+                        <!-- Large Preview Area (75%) -->
+                        <rect x="10" y="50" width="160" height="240" fill="#e2e8f0" stroke="#000" stroke-width="3" />
+                        <text x="90" y="175" text-anchor="middle" class="sketch-text" font-size="8">LARGE</text>
+                        <text x="90" y="185" text-anchor="middle" class="sketch-text" font-size="8">PREVIEW</text>
+
+                        <!-- Bottom Sheet -->
+                        <rect x="10" y="300" width="160" height="80" class="sketch-fill" />
+                        <line x1="70" y1="310" x2="110" y2="310" class="sketch-line" stroke-width="3" />
+                        <text x="90" y="330" text-anchor="middle" class="sketch-text">Bottom Sheet</text>
+                        <text x="90" y="340" text-anchor="middle" class="sketch-text">Swipe Up ↑</text>
+
+                        <!-- Capture Button -->
+                        <circle cx="90" cy="365" r="12" fill="#fff" stroke="#000" stroke-width="3" />
+                    </svg>
+                </div>
+
+                <div class="bg-slate-100 p-4 rounded mb-4 text-xs">
+                    <p class="font-semibold mb-2">Key Features:</p>
+                    <ul class="space-y-1">
+                        <li>• 75% screen = preview</li>
+                        <li>• Bottom sheet for enrichment</li>
+                        <li>• Swipe up for more options</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Capture Speed</span>
+                            <span class="font-bold">9/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Discoverability</span>
+                            <span class="font-bold">6/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: 60%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Design 2 -->
+            <div class="design-card bg-white p-6">
+                <div class="text-4xl mb-3 text-center">📑</div>
+                <h3 class="text-xl font-bold mb-2 text-center">Format Tabs</h3>
+                <p class="text-sm text-slate-600 mb-4 text-center">Tab bar for format switching</p>
+
+                <!-- Wireframe Sketch -->
+                <div class="wireframe bg-slate-50">
+                    <svg width="100%" height="100%" viewBox="0 0 180 390">
+                        <!-- Tab Bar -->
+                        <rect x="10" y="10" width="40" height="25" fill="#000" />
+                        <rect x="52" y="10" width="40" height="25" class="sketch-fill" />
+                        <rect x="94" y="10" width="40" height="25" class="sketch-fill" />
+                        <rect x="136" y="10" width="34" height="25" class="sketch-fill" />
+                        <text x="30" y="26" text-anchor="middle" fill="#fff" class="sketch-text">📷</text>
+                        <text x="72" y="26" text-anchor="middle" class="sketch-text">📝</text>
+                        <text x="114" y="26" text-anchor="middle" class="sketch-text">🎤</text>
+                        <text x="153" y="26" text-anchor="middle" class="sketch-text">🎬</text>
+
+                        <!-- Preview Area -->
+                        <rect x="10" y="45" width="160" height="200" fill="#e2e8f0" stroke="#000" stroke-width="3" />
+                        <text x="90" y="150" text-anchor="middle" class="sketch-text" font-size="8">PHOTO</text>
+                        <text x="90" y="160" text-anchor="middle" class="sketch-text" font-size="8">PREVIEW</text>
+
+                        <!-- Controls -->
+                        <rect x="20" y="260" width="140" height="30" class="sketch-fill" />
+                        <text x="90" y="278" text-anchor="middle" class="sketch-text">Tags & Details</text>
+
+                        <rect x="20" y="300" width="140" height="30" class="sketch-fill" />
+                        <text x="90" y="318" text-anchor="middle" class="sketch-text">Notes</text>
+
+                        <!-- Save Button -->
+                        <rect x="40" y="345" width="100" height="35" fill="#000" />
+                        <text x="90" y="366" text-anchor="middle" fill="#fff" class="sketch-text">SAVE</text>
+                    </svg>
+                </div>
+
+                <div class="bg-slate-100 p-4 rounded mb-4 text-xs">
+                    <p class="font-semibold mb-2">Key Features:</p>
+                    <ul class="space-y-1">
+                        <li>• Top tabs: Photo/Text/Voice/Video</li>
+                        <li>• Persistent format selector</li>
+                        <li>• Clear mode indication</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Discoverability</span>
+                            <span class="font-bold">9/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Screen Efficiency</span>
+                            <span class="font-bold">5/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Design 3 -->
+            <div class="design-card bg-white p-6">
+                <div class="text-4xl mb-3 text-center">🎴</div>
+                <h3 class="text-xl font-bold mb-2 text-center">Floating Layers</h3>
+                <p class="text-sm text-slate-600 mb-4 text-center">Layered cards for enrichment</p>
+
+                <!-- Wireframe Sketch -->
+                <div class="wireframe bg-slate-50">
+                    <svg width="100%" height="100%" viewBox="0 0 180 390">
+                        <!-- Background Preview -->
+                        <rect x="10" y="10" width="160" height="370" fill="#e2e8f0" stroke="#000" stroke-width="3" />
+
+                        <!-- Floating Card 1 (Tags) -->
+                        <rect x="25" y="80" width="130" height="60" fill="#fff" stroke="#000" stroke-width="3" rx="8" />
+                        <text x="90" y="100" text-anchor="middle" class="sketch-text">TAGS</text>
+                        <rect x="35" y="110" width="40" height="15" class="sketch-fill" rx="3" />
+                        <rect x="80" y="110" width="35" height="15" class="sketch-fill" rx="3" />
+
+                        <!-- Floating Card 2 (AI) -->
+                        <rect x="20" y="160" width="140" height="70" fill="#fff" stroke="#000" stroke-width="3"
+                            rx="8" />
+                        <text x="90" y="180" text-anchor="middle" class="sketch-text">AI DETECTED</text>
+                        <text x="90" y="195" text-anchor="middle" class="sketch-text" font-size="5">3 people</text>
+                        <text x="90" y="205" text-anchor="middle" class="sketch-text" font-size="5">Birthday</text>
+
+                        <!-- Floating Card 3 (Note) -->
+                        <rect x="30" y="250" width="120" height="50" fill="#fff" stroke="#000" stroke-width="3"
+                            rx="8" />
+                        <text x="90" y="270" text-anchor="middle" class="sketch-text">ADD NOTE</text>
+                        <line x1="40" y1="280" x2="140" y2="280" class="sketch-line" />
+                        <line x1="40" y1="288" x2="120" y2="288" class="sketch-line" />
+
+                        <!-- Capture Button -->
+                        <circle cx="90" cy="340" r="18" fill="#000" />
+                        <circle cx="90" cy="340" r="14" fill="#fff" />
+                    </svg>
+                </div>
+
+                <div class="bg-slate-100 p-4 rounded mb-4 text-xs">
+                    <p class="font-semibold mb-2">Key Features:</p>
+                    <ul class="space-y-1">
+                        <li>• Floating enrichment cards</li>
+                        <li>• Drag to dismiss</li>
+                        <li>• Spatial organization</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Visual Appeal</span>
+                            <span class="font-bold">9/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Learning Curve</span>
+                            <span class="font-bold">5/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Design 4 -->
+            <div class="design-card bg-white p-6">
+                <div class="text-4xl mb-3 text-center">👆</div>
+                <h3 class="text-xl font-bold mb-2 text-center">Swipe Enrichment</h3>
+                <p class="text-sm text-slate-600 mb-4 text-center">Tinder-style tag swiping</p>
+
+                <!-- Wireframe Sketch -->
+                <div class="wireframe bg-slate-50">
+                    <svg width="100%" height="100%" viewBox="0 0 180 390">
+                        <!-- Preview Top -->
+                        <rect x="10" y="10" width="160" height="120" fill="#e2e8f0" stroke="#000" stroke-width="3" />
+                        <text x="90" y="75" text-anchor="middle" class="sketch-text" font-size="8">PREVIEW</text>
+
+                        <!-- Swipe Card Stack -->
+                        <rect x="35" y="155" width="110" height="140" fill="#d1d5db" stroke="#000" stroke-width="2"
+                            rx="12" />
+                        <rect x="30" y="150" width="110" height="140" fill="#e5e7eb" stroke="#000" stroke-width="2"
+                            rx="12" />
+                        <rect x="25" y="145" width="110" height="140" fill="#fff" stroke="#000" stroke-width="3"
+                            rx="12" />
+
+                        <!-- Tag on Card -->
+                        <text x="80" y="200" text-anchor="middle" class="sketch-text" font-size="12">#FAMILY</text>
+                        <text x="80" y="230" text-anchor="middle" class="sketch-text" font-size="6">← Reject | Accept
+                            →</text>
+
+                        <!-- Swipe Icons -->
+                        <circle cx="45" cy="255" r="12" fill="#fee2e2" stroke="#000" stroke-width="2" />
+                        <text x="45" y="260" text-anchor="middle" class="sketch-text">✕</text>
+
+                        <circle cx="125" cy="255" r="12" fill="#dcfce7" stroke="#000" stroke-width="2" />
+                        <text x="125" y="260" text-anchor="middle" class="sketch-text">✓</text>
+
+                        <!-- Progress -->
+                        <text x="90" y="315" text-anchor="middle" class="sketch-text" font-size="5">Tag 2 of 8</text>
+
+                        <!-- Save Button -->
+                        <rect x="40" y="330" width="100" height="40" fill="#000" />
+                        <text x="90" y="354" text-anchor="middle" fill="#fff" class="sketch-text">SAVE</text>
+                    </svg>
+                </div>
+
+                <div class="bg-slate-100 p-4 rounded mb-4 text-xs">
+                    <p class="font-semibold mb-2">Key Features:</p>
+                    <ul class="space-y-1">
+                        <li>• Swipe right = accept tag</li>
+                        <li>• Swipe left = reject tag</li>
+                        <li>• Gamified interaction</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Engagement</span>
+                            <span class="font-bold">8/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Efficiency</span>
+                            <span class="font-bold">6/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: 60%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Design 5 -->
+            <div class="design-card bg-white p-6">
+                <div class="text-4xl mb-3 text-center">⏰</div>
+                <h3 class="text-xl font-bold mb-2 text-center">Timeline Entry</h3>
+                <p class="text-sm text-slate-600 mb-4 text-center">Contextual timeline insertion</p>
+
+                <!-- Wireframe Sketch -->
+                <div class="wireframe bg-slate-50">
+                    <svg width="100%" height="100%" viewBox="0 0 180 390">
+                        <!-- Timeline Items -->
+                        <rect x="10" y="10" width="160" height="50" fill="#f1f5f9" stroke="#000" stroke-width="2" />
+                        <text x="20" y="30" class="sketch-text" font-size="5">Yesterday 6:30 PM</text>
+                        <text x="20" y="42" class="sketch-text" font-size="6">Dinner with friends</text>
+
+                        <!-- Current Capture (highlighted) -->
+                        <rect x="10" y="70" width="160" height="100" fill="#dbeafe" stroke="#3b82f6" stroke-width="4" />
+                        <rect x="20" y="80" width="140" height="60" fill="#e2e8f0" stroke="#000" stroke-width="2" />
+                        <text x="90" y="115" text-anchor="middle" class="sketch-text" font-size="8">NEW PHOTO</text>
+                        <text x="20" y="150" class="sketch-text" font-size="5">Today 2:15 PM</text>
+                        <text x="20" y="162" class="sketch-text" font-size="6">Add tags & notes</text>
+
+                        <!-- Suggested Context -->
+                        <rect x="20" y="185" width="140" height="40" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" />
+                        <text x="90" y="200" text-anchor="middle" class="sketch-text" font-size="5">💡 SUGGESTED</text>
+                        <text x="90" y="212" text-anchor="middle" class="sketch-text" font-size="5">#birthday
+                            #home</text>
+
+                        <!-- Previous Entry -->
+                        <rect x="10" y="240" width="160" height="50" fill="#f1f5f9" stroke="#000" stroke-width="2" />
+                        <text x="20" y="260" class="sketch-text" font-size="5">Today 9:00 AM</text>
+                        <text x="20" y="272" class="sketch-text" font-size="6">Morning coffee</text>
+
+                        <!-- Controls -->
+                        <rect x="30" y="310" width="120" height="30" class="sketch-fill" />
+                        <text x="90" y="328" text-anchor="middle" class="sketch-text">Edit Details</text>
+
+                        <rect x="30" y="350" width="120" height="30" fill="#000" />
+                        <text x="90" y="368" text-anchor="middle" fill="#fff" class="sketch-text">Insert</text>
+                    </svg>
+                </div>
+
+                <div class="bg-slate-100 p-4 rounded mb-4 text-xs">
+                    <p class="font-semibold mb-2">Key Features:</p>
+                    <ul class="space-y-1">
+                        <li>• Shows recent entries</li>
+                        <li>• Inserts into timeline</li>
+                        <li>• Context-aware suggestions</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Context Awareness</span>
+                            <span class="font-bold">9/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Simplicity</span>
+                            <span class="font-bold">5/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Design 6 - FINAL -->
+            <div class="design-card bg-green-50 p-6 border-green-600">
+                <div class="text-4xl mb-3 text-center">💬</div>
+                <h3 class="text-xl font-bold mb-2 text-center">Conversational AI ⭐</h3>
+                <p class="text-sm text-slate-600 mb-4 text-center">AI assistant interaction</p>
+
+                <!-- Wireframe Sketch -->
+                <div class="wireframe bg-slate-50">
+                    <svg width="100%" height="100%" viewBox="0 0 180 390">
+                        <!-- Header -->
+                        <rect x="10" y="10" width="160" height="25" class="sketch-fill" />
+                        <text x="30" y="26" class="sketch-text">✕</text>
+                        <text x="90" y="26" text-anchor="middle" class="sketch-text">Capture</text>
+                        <text x="150" y="26" class="sketch-text">✓</text>
+
+                        <!-- Large Preview -->
+                        <rect x="10" y="45" width="160" height="180" fill="#e2e8f0" stroke="#000" stroke-width="3" />
+                        <text x="90" y="140" text-anchor="middle" class="sketch-text" font-size="10">PREVIEW</text>
+
+                        <!-- Format Icons -->
+                        <circle cx="45" cy="240" r="10" fill="#000" />
+                        <circle cx="75" cy="240" r="10" class="sketch-fill" />
+                        <circle cx="105" cy="240" r="10" class="sketch-fill" />
+                        <circle cx="135" cy="240" r="10" class="sketch-fill" />
+
+                        <!-- AI Card -->
+                        <rect x="20" y="260" width="140" height="50" fill="#dbeafe" stroke="#3b82f6" stroke-width="3"
+                            rx="6" />
+                        <text x="30" y="275" class="sketch-text" font-size="5">🤖 AI Detected:</text>
+                        <text x="30" y="285" class="sketch-text" font-size="5">• Birthday celebration</text>
+                        <text x="30" y="293" class="sketch-text" font-size="5">• 3 people (Mom...)</text>
+                        <text x="140" y="303" text-anchor="end" class="sketch-text" font-size="5">✓ ✎ ✕</text>
+
+                        <!-- Tag Carousel -->
+                        <rect x="20" y="320" width="140" height="20" class="sketch-fill" />
+                        <text x="30" y="332" class="sketch-text" font-size="5">#family #birthday #home →</text>
+
+                        <!-- CTAs -->
+                        <rect x="20" y="350" width="65" height="30" class="sketch-fill" />
+                        <text x="52" y="368" text-anchor="middle" class="sketch-text" font-size="6">Skip</text>
+
+                        <rect x="95" y="350" width="65" height="30" fill="#000" />
+                        <text x="127" y="368" text-anchor="middle" fill="#fff" class="sketch-text"
+                            font-size="6">Save</text>
+                    </svg>
+                </div>
+
+                <div class="bg-white p-4 rounded mb-4 text-xs border-2 border-green-600">
+                    <p class="font-semibold mb-2">Key Features:</p>
+                    <ul class="space-y-1">
+                        <li>• AI card with suggestions</li>
+                        <li>• Natural language interaction</li>
+                        <li>• Progressive disclosure</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>Overall Score</span>
+                            <span class="font-bold text-green-700">8.5/10</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill bg-green-600" style="width: 85%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 bg-green-100 border border-green-600 p-2 rounded text-center">
+                    <p class="text-xs font-bold text-green-800">✓ SELECTED DESIGN</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evaluation Matrix -->
+        <div class="bg-white border-2 border-black p-8 mb-16">
+            <h2 class="text-3xl font-bold mb-6">Comparative Evaluation Matrix</h2>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b-2 border-black">
+                            <th class="text-left py-3 pr-4 font-semibold">Criteria</th>
+                            <th class="text-center py-3 px-3 font-semibold">Center-Stage</th>
+                            <th class="text-center py-3 px-3 font-semibold">Format Tabs</th>
+                            <th class="text-center py-3 px-3 font-semibold">Floating</th>
+                            <th class="text-center py-3 px-3 font-semibold">Swipe</th>
+                            <th class="text-center py-3 px-3 font-semibold">Timeline</th>
+                            <th class="text-center py-3 px-3 font-semibold bg-green-50">Conversational ⭐</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-slate-200">
+                            <td class="py-3 pr-4 font-medium">Capture Speed</td>
+                            <td class="text-center py-3 px-3">9/10</td>
+                            <td class="text-center py-3 px-3">7/10</td>
+                            <td class="text-center py-3 px-3">6/10</td>
+                            <td class="text-center py-3 px-3">7/10</td>
+                            <td class="text-center py-3 px-3">5/10</td>
+                            <td class="text-center py-3 px-3 bg-green-50 font-bold">9/10</td>
+                        </tr>
+                        <tr class="border-b border-slate-200 bg-slate-50">
+                            <td class="py-3 pr-4 font-medium">Discoverability</td>
+                            <td class="text-center py-3 px-3">6/10</td>
+                            <td class="text-center py-3 px-3">9/10</td>
+                            <td class="text-center py-3 px-3">5/10</td>
+                            <td class="text-center py-3 px-3">6/10</td>
+                            <td class="text-center py-3 px-3">7/10</td>
+                            <td class="text-center py-3 px-3 bg-green-50 font-bold">8/10</td>
+                        </tr>
+                        <tr class="border-b border-slate-200">
+                            <td class="py-3 pr-4 font-medium">Tag Quality (AI)</td>
+                            <td class="text-center py-3 px-3">5/10</td>
+                            <td class="text-center py-3 px-3">5/10</td>
+                            <td class="text-center py-3 px-3">7/10</td>
+                            <td class="text-center py-3 px-3">8/10</td>
+                            <td class="text-center py-3 px-3">9/10</td>
+                            <td class="text-center py-3 px-3 bg-green-50 font-bold">9/10</td>
+                        </tr>
+                        <tr class="border-b border-slate-200 bg-slate-50">
+                            <td class="py-3 pr-4 font-medium">Learning Curve</td>
+                            <td class="text-center py-3 px-3">9/10</td>
+                            <td class="text-center py-3 px-3">8/10</td>
+                            <td class="text-center py-3 px-3">5/10</td>
+                            <td class="text-center py-3 px-3">7/10</td>
+                            <td class="text-center py-3 px-3">5/10</td>
+                            <td class="text-center py-3 px-3 bg-green-50 font-bold">8/10</td>
+                        </tr>
+                        <tr class="border-b border-slate-200">
+                            <td class="py-3 pr-4 font-medium">Multi-format Support</td>
+                            <td class="text-center py-3 px-3">7/10</td>
+                            <td class="text-center py-3 px-3">9/10</td>
+                            <td class="text-center py-3 px-3">6/10</td>
+                            <td class="text-center py-3 px-3">6/10</td>
+                            <td class="text-center py-3 px-3">8/10</td>
+                            <td class="text-center py-3 px-3 bg-green-50 font-bold">8/10</td>
+                        </tr>
+                        <tr class="bg-black text-white">
+                            <td class="py-3 pr-4 font-bold">TOTAL AVERAGE</td>
+                            <td class="text-center py-3 px-3 font-bold">7.2</td>
+                            <td class="text-center py-3 px-3 font-bold">7.6</td>
+                            <td class="text-center py-3 px-3 font-bold">5.8</td>
+                            <td class="text-center py-3 px-3 font-bold">6.8</td>
+                            <td class="text-center py-3 px-3 font-bold">6.8</td>
+                            <td class="text-center py-3 px-3 font-bold bg-green-600">8.4</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Why Conversational Won -->
+        <div class="bg-black text-white p-12 mb-16">
+            <h2 class="text-3xl font-bold mb-6">Why Conversational AI Design Was Selected</h2>
+
+            <div class="grid grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-green-300">Strengths</h3>
+                    <ul class="space-y-3 text-slate-300">
+                        <li class="flex items-start gap-3">
+                            <span class="text-green-400 font-bold">✓</span>
+                            <div>
+                                <p class="font-semibold">Fastest Capture</p>
+                                <p class="text-sm">Equals Center-Stage (9/10) with better enrichment</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-green-400 font-bold">✓</span>
+                            <div>
+                                <p class="font-semibold">Best AI Integration</p>
+                                <p class="text-sm">Natural language suggestions (9/10 tag quality)</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-green-400 font-bold">✓</span>
+                            <div>
+                                <p class="font-semibold">Progressive Disclosure</p>
+                                <p class="text-sm">Simple by default, powerful when needed</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-green-400 font-bold">✓</span>
+                            <div>
+                                <p class="font-semibold">Serves All Personas</p>
+                                <p class="text-sm">Priya (quick), Arjun (rich), Meera (flexible)</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-slate-300">Design Philosophy</h3>
+                    <p class="text-slate-300 mb-4">
+                        The Conversational AI design combines the best elements of all other designs:
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li>• <strong>Center-Stage's speed</strong> - Large preview, minimal UI</li>
+                        <li>• <strong>Format Tabs' clarity</strong> - Clear mode indication</li>
+                        <li>• <strong>Floating's elegance</strong> - Non-blocking enrichment</li>
+                        <li>• <strong>Swipe's engagement</strong> - Carousel interaction</li>
+                        <li>• <strong>Timeline's intelligence</strong> - Context awareness</li>
+                    </ul>
+
+                    <div class="mt-6 bg-white/10 p-4 rounded">
+                        <p class="font-semibold mb-2">Key Innovation:</p>
+                        <p class="text-sm">AI as assistant (not dictator) - suggests but never forces</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-between">
+            <a href="#top"
+                class="border-2 border-black px-6 py-3 font-semibold hover:bg-black hover:text-white transition-all">
+                ↑ Back to Top
+            </a>
+            <a href="heuristics.html"
+                class="bg-black text-white border-2 border-black px-6 py-3 font-semibold hover:bg-white hover:text-black transition-all">
+                Next: Heuristic Analysis →
+            </a>
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black text-white py-8 border-t-2 border-black">
+        <div class="max-w-7xl mx-auto px-6 text-center text-sm text-slate-400">
+            Digital Memory Journal · UX Assignment · 2026
+        </div>
+    </footer>
+
+</body>
+
+</html>
