@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrialOS · Project Submission</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0c1f1e;--soft:#3a4f4d;--muted:#647775;--line:#e2eae9;--bg:#eef2f1;--card:#fff;--acc:#013A40;--keppel:#5AA698;--keppel-soft:#e7f2ef;--shadow:0 1px 2px rgba(1,35,38,.05),0 8px 26px rgba(1,35,38,.06);}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 26px;}
+  .mono{font-family:"JetBrains Mono",monospace;}
+  a{color:inherit;text-decoration:none;}
+  svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+  header{background:linear-gradient(150deg,#012326,#013A40);color:#fff;padding:60px 0 50px;}
+  header .eb{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#7fb8ad;font-weight:600;}
+  header h1{font-size:clamp(34px,6vw,56px);letter-spacing:-.03em;margin:12px 0 12px;font-weight:700;}
+  header p{color:#bcd6d1;font-size:16px;max-width:70ch;margin:0;}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:26px;font-size:13.5px;color:#a7c6c1;}
+  .meta b{color:#fff;font-weight:600;}
+
+  section{padding:40px 0 8px;}
+  .slab{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;}
+  .slab .k{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--keppel);font-weight:600;}
+  .slab h2{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em;}
+  .slab p{color:var(--soft);font-size:13.5px;margin:0;}
+
+  .hero-card{display:block;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--keppel);border-radius:14px;padding:24px 26px;box-shadow:var(--shadow);margin-bottom:14px;transition:transform .12s ease,box-shadow .12s ease;}
+  .hero-card:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(1,35,38,.12);}
+  .hero-card .top{display:flex;align-items:center;gap:14px;}
+  .hero-card .ico{width:46px;height:46px;border-radius:11px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none;}
+  .hero-card h3{margin:0;font-size:19px;font-weight:700;}
+  .hero-card .badge{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--keppel-soft);color:#2c7a6b;padding:4px 11px;border-radius:100px;}
+  .hero-card .d{color:var(--soft);font-size:14px;margin:12px 0 0;}
+  .hero-card .go{display:inline-flex;align-items:center;gap:7px;color:var(--keppel);font-weight:600;font-size:13.5px;margin-top:12px;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow);transition:transform .12s ease,box-shadow .12s ease;}
+  .card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(1,35,38,.10);}
+  .card .top{display:flex;align-items:center;gap:11px;}
+  .card .ico{width:36px;height:36px;border-radius:9px;background:var(--keppel-soft);color:var(--acc);display:grid;place-items:center;flex:none;}
+  .card h3{margin:0;font-size:15.5px;font-weight:600;}
+  .card .num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);}
+  .card .d{color:var(--soft);font-size:13px;margin:10px 0 0;}
+  .card.doc .ico{background:#fbf1de;color:#b67912;}
+
+  .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--keppel);border-radius:10px;padding:16px 18px;font-size:13.5px;color:var(--soft);margin:20px 0 0;}
+  .note b{color:var(--ink);}
+  footer{padding:34px 0 70px;color:var(--muted);font-size:12.5px;}
+
+  @media (max-width:720px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-states" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a2 2 0 0 1 2 2v7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</defs></svg>
+
+<header><div class="wrap">
+  <div class="eb">Interaction Design · Project Submission</div>
+  <h1>TrialOS</h1>
+  <p>A tool that helps Principal Investigators (PI) in India run clinical trials. It goes from the first look-and-feel ideas to finished screens and a clickable demo. It is built around one story: dealing with a Serious Adverse Event (SAE) before a legal deadline runs out.</p>
+  <div class="meta">
+    <span><b>Author</b> [Your name]</span>
+    <span><b>Problem statement</b> TrialOS</span>
+    <span><b>Primary user</b> Dr. Meera Nair, PI</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+  <!-- START HERE -->
+  <section>
+    <div class="slab"><span class="k">Start here</span><h2>Clickable demo</h2></div>
+    <a class="hero-card" href="02-Screen-Design/INTERACTIVE-PROTOTYPE.html">
+      <div class="top">
+        <span class="ico"><svg class="ic"><use href="#i-play"/></svg></span>
+        <h3>TrialOS clickable demo</h3>
+        <span class="badge">Main deliverable</span>
+      </div>
+      <p class="d">The whole thing — two full workflows linked from start to finish. First, review and label a SUSAR (Dashboard → Case View → Classification → Confirmed). Then report it and act on it (Collaborative Review → SAE Report → Enrollment Pause → Updated Dashboard). Just click the main buttons. Use the bar at the bottom to go back or start over.</p>
+      <span class="go">Open the demo <svg class="ic" style="width:15px;height:15px"><use href="#i-arrow"/></svg></span>
+    </a>
+  </section>
+
+  <!-- MODULE 2 -->
+  <section>
+    <div class="slab"><span class="k">02</span><h2>Screen design</h2><p>Ideas → pick the best → screen states → workflows</p></div>
+    <div class="grid">
+      <a class="card" href="02-Screen-Design/hero-1-ideation-variations.html"><div class="top"><span class="ico"><svg class="ic"><use href="#i-layers"/></svg></span><div><h3>Hero ideas</h3><span class="num">4 versions + pros/cons</span></div></div><p class="d">Four different takes on the main SUSAR Classification screen, each one weighed up.</p></a>
+      <a class="card" href="02-Screen-Design/hero-2-final-converged.html"><div class="top"><span class="ico"><svg class="ic"><use href="#i-target"/></svg></span><div><h3>Final design</h3><span class="num">final + why</span></div></div><p class="d">The main screen we picked, its calm "all done" state, and what we kept from each version.</p></a>
+      <a class="card" href="02-Screen-Design/hero-3-states.html"><div class="top"><span class="ico"><svg class="ic"><use href="#i-states"/></svg></span><div><h3>Screen states</h3><span class="num">empty · error · filled</span></div></div><p class="d">The SAE report screen in all three states. It shows which fields are locked, which you can edit, and how errors are caught.</p></a>
+      <a class="card" href="02-Screen-Design/workflow-1-case-view.html"><div class="top"><span class="ico"><svg class="ic"><use href="#i-flow"/></svg></span><div><h3>Workflow 1 · Case View</h3><span class="num">review &amp; label</span></div></div><p class="d">The data-packed Participant Case View. It makes risky medical data look risky, so problems stand out.</p></a>
+      <a class="card" href="02-Screen-Design/workflow-2-report-contain.html" style="grid-column:1/-1;"><div class="top"><span class="ico"><svg class="ic"><use href="#i-flow"/></svg></span><div><h3>Workflow 2 · Report &amp; Contain</h3><span class="num">team review · pause new sign-ups · updated dashboard</span></div></div><p class="d">The three screens for reporting the problem and acting on it. This includes the careful "pause new sign-ups" step, which shows the effect right away before you confirm.</p></a>
+    </div>
+  </section>
+
+  <!-- MODULE 1 -->
+  <section>
+    <div class="slab"><span class="k">01</span><h2>Visual concept board</h2><p>The early design direction the screens are built on</p></div>
+    <div class="grid">
+      <a class="card" href="01-Visual-Concept-Board/concept-board.html" style="grid-column:1/-1;"><div class="top"><span class="ico"><svg class="ic"><use href="#i-board"/></svg></span><div><h3>Concept board</h3><span class="num">brief · concepts · themes · photos · inspiration · color · type · boards · recommendation</span></div></div><p class="d">The whole visual-concept task on one page. It includes the two finished concept boards and the final pick that brings them together.</p></a>
+      <a class="card" href="01-Visual-Concept-Board/typography-test.html"><div class="top"><span class="ico"><svg class="ic"><use href="#i-type"/></svg></span><div><h3>Typography test</h3><span class="num">3 fonts per theme</span></div></div><p class="d">The fonts we tried out, shown using real TrialOS text.</p></a>
+      <a class="card" href="01-Visual-Concept-Board/dashboard-validation.html"><div class="top"><span class="ico"><svg class="ic"><use href="#i-dash"/></svg></span><div><h3>Dashboard</h3><span class="num">testing the system</span></div></div><p class="d">The chosen design direction used on a full dashboard screen.</p></a>
+    </div>
+  </section>
+
+  <footer>TrialOS · Interaction Design submission · built around the SUSAR story for Dr. Meera Nair, Principal Investigator.</footer>
+</div>
+
+</body>
+</html>

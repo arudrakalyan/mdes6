@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrialOS · Typography Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Libre+Franklin:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Archivo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16191d; --muted:#5b6470; --line:#e3e6ea; --bg:#f6f7f9; --card:#ffffff;
+    --warm:#9a3b2e; --cool:#2f5d8a; --ok:#2f6f4f; --alert:#b23b2e;
+    --maxw:1180px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Source Sans 3",system-ui,sans-serif; line-height:1.5;
+    font-feature-settings:"tnum" 0;
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px;}
+
+  /* ---- page header ---- */
+  header.page{padding:56px 0 28px; border-bottom:1px solid var(--line);}
+  .kicker{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-weight:600;}
+  header.page h1{font-size:clamp(28px,4vw,40px); line-height:1.1; margin:10px 0 8px; font-weight:700; letter-spacing:-.01em;}
+  header.page p{max-width:62ch; color:var(--muted); margin:0; font-size:16px;}
+  .how{margin-top:18px; font-size:14px; color:var(--muted); max-width:70ch;}
+  .how b{color:var(--ink); font-weight:600;}
+
+  /* ---- theme section ---- */
+  .theme{padding:44px 0;}
+  .theme + .theme{border-top:1px solid var(--line);}
+  .theme-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:12px; margin-bottom:6px;}
+  .theme-tag{font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:4px 10px; border-radius:100px;}
+  .theme.a .theme-tag{background:rgba(154,59,46,.10); color:var(--warm);}
+  .theme.b .theme-tag{background:rgba(47,93,138,.10); color:var(--cool);}
+  .theme h2{font-size:24px; margin:0; font-weight:700; letter-spacing:-.01em;}
+  .theme .concepts{font-size:14px; color:var(--muted); margin:4px 0 26px;}
+
+  /* ---- specimen card ---- */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:26px 26px 22px; margin-bottom:18px; position:relative;}
+  .card.pick{border-color:var(--ink);}
+  .card-top{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px dashed var(--line);}
+  .font-name{font-family:"IBM Plex Mono",monospace; font-size:13px; font-weight:500; letter-spacing:.02em;}
+  .badge{font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; background:var(--ink); padding:3px 9px; border-radius:100px;}
+
+  /* specimen blocks render in the candidate font via inline style on .spec */
+  .spec .display{font-size:clamp(26px,3.4vw,34px); line-height:1.12; font-weight:700; letter-spacing:-.015em; margin:0 0 4px;}
+  .spec .id{font-size:14px; color:var(--muted); margin:0 0 16px; font-weight:500;}
+  .spec .alert{display:inline-block; font-size:14px; font-weight:600; color:var(--alert); background:rgba(178,59,46,.07); border:1px solid rgba(178,59,46,.18); padding:7px 12px; border-radius:8px; margin:0 0 16px;}
+  .spec .crit{font-size:15px; font-weight:600; margin:0 0 12px; letter-spacing:.01em;}
+  .spec .body{font-size:15px; max-width:64ch; margin:0 0 18px; color:#2b2f35;}
+  .spec .weights{display:flex; flex-wrap:wrap; gap:18px; margin:0 0 20px;}
+  .spec .weights span{font-size:17px;}
+  .w400{font-weight:400;} .w500{font-weight:500;} .w600{font-weight:600;} .w700{font-weight:700;}
+
+  /* data readout — uses the paired utility face */
+  .readout{display:flex; flex-wrap:wrap; gap:10px 28px; padding:14px 16px; border-radius:10px; background:var(--bg); margin:0 0 4px;}
+  .readout .metric{display:flex; flex-direction:column; gap:2px;}
+  .readout .label{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-family:inherit; font-weight:600;}
+  .readout .val{font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:0;}
+  .readout .val .up{color:var(--alert);}
+  .util-note{font-size:12px; color:var(--muted); margin:8px 0 0; font-family:inherit;}
+
+  /* CTA mock */
+  .ctas{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 0;}
+  .cta{font-size:14px; font-weight:600; padding:9px 16px; border-radius:8px; border:1px solid var(--ink); background:var(--ink); color:#fff; letter-spacing:.005em;}
+  .cta.ghost{background:transparent; color:var(--ink);}
+
+  /* rationale */
+  .why{margin-top:18px; padding-top:16px; border-top:1px solid var(--line); font-family:"Source Sans 3",sans-serif;}
+  .why p{font-size:14px; color:#2b2f35; margin:0; max-width:78ch;}
+  .why .verdict{display:inline-block; font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; margin-right:8px; color:var(--muted);}
+
+  footer{padding:38px 0 70px; color:var(--muted); font-size:13px; border-top:1px solid var(--line);}
+  footer b{color:var(--ink);}
+
+  @media (max-width:640px){
+    .card{padding:20px 18px;}
+    header.page{padding:40px 0 22px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="page">
+  <div class="wrap">
+    <div class="kicker">TrialOS · Visual Concept Board · Step 6</div>
+    <h1>Typography test</h1>
+    <p>Three fonts per theme, each shown in real TrialOS content — a SUSAR headline, a safety alert, a clinical note, and a live data row — so you can judge each font doing its real job, not just as sample words.</p>
+    <p class="how"><b>How to read this:</b> compare the same text across the three cards in each theme. Look at how easy it stays to read when things get busy (the alert and data row), the character of the big bold title, and how the numbers line up in the data row. The pick for each theme is marked.</p>
+  </div>
+</header>
+
+<!-- ============ THEME A ============ -->
+<section class="theme a">
+  <div class="wrap">
+    <div class="theme-head">
+      <span class="theme-tag">Theme A</span>
+      <h2>Composed Command</h2>
+    </div>
+    <p class="concepts">composed · authoritative · clarity-under-load · decision-ready — needs a warm, believable sans that feels calm and steady, not cold.</p>
+
+    <!-- A1 IBM Plex Sans (PICK) -->
+    <div class="card pick">
+      <div class="card-top">
+        <span class="font-name">IBM Plex Sans + IBM Plex Mono</span>
+        <span class="badge">Recommended</span>
+      </div>
+      <div class="spec" style="font-family:'IBM Plex Sans',sans-serif;">
+        <p class="display">SUSAR Classification</p>
+        <p class="id">Participant P-3042 · Site 3, Mumbai · ONCO-P3-DEL</p>
+        <span class="alert">Grade 3 cardiac arrhythmia — 72h post-dose</span>
+        <p class="crit">Serious · Unexpected · Causally related</p>
+        <p class="body">The event is not listed in the Investigator's Brochure. Heart rate spiked at the Week 18 visit and QTc is trending toward threshold; the on-ground sub-investigator has been notified and is online now.</p>
+        <div class="weights">
+          <span class="w400">Regular 400</span><span class="w500">Medium 500</span><span class="w600">Semibold 600</span><span class="w700">Bold 700</span>
+        </div>
+        <div class="readout" style="font-family:'IBM Plex Mono',monospace;">
+          <div class="metric"><span class="label">Heart rate</span><span class="val">142 bpm <span class="up">&#9650;</span></span></div>
+          <div class="metric"><span class="label">QTc</span><span class="val">488 ms</span></div>
+          <div class="metric"><span class="label">Enrollment</span><span class="val">186 / 200</span></div>
+          <div class="metric"><span class="label">Deadline</span><span class="val">07:00 · 4h 12m</span></div>
+        </div>
+        <p class="util-note" style="font-family:'IBM Plex Mono',monospace;">Numbers use IBM Plex Mono, tabular — the columns stay lined up even as the values change.</p>
+        <div class="ctas">
+          <span class="cta">Classify event</span>
+          <span class="cta ghost">Open case</span>
+        </div>
+      </div>
+      <div class="why">
+        <p><span class="verdict">Why it wins</span>Warm but carefully built — wide, steady letters with a slight mechanical touch that feels calm and believable, not soft or cold. Very easy to read at the small alert size. Its big edge: the Plex family (Sans / Mono / Serif) keeps headlines, body text, and data in one matching voice, so the data row never looks tacked on.</p>
+      </div>
+    </div>
+
+    <!-- A2 Libre Franklin -->
+    <div class="card">
+      <div class="card-top"><span class="font-name">Libre Franklin</span></div>
+      <div class="spec" style="font-family:'Libre Franklin',sans-serif;">
+        <p class="display">SUSAR Classification</p>
+        <p class="id">Participant P-3042 · Site 3, Mumbai · ONCO-P3-DEL</p>
+        <span class="alert">Grade 3 cardiac arrhythmia — 72h post-dose</span>
+        <p class="crit">Serious · Unexpected · Causally related</p>
+        <p class="body">The event is not listed in the Investigator's Brochure. Heart rate spiked at the Week 18 visit and QTc is trending toward threshold; the on-ground sub-investigator has been notified and is online now.</p>
+        <div class="weights">
+          <span class="w400">Regular 400</span><span class="w500">Medium 500</span><span class="w600">Semibold 600</span><span class="w700">Bold 700</span>
+        </div>
+        <div class="readout">
+          <div class="metric"><span class="label">Heart rate</span><span class="val">142 bpm <span class="up">&#9650;</span></span></div>
+          <div class="metric"><span class="label">QTc</span><span class="val">488 ms</span></div>
+          <div class="metric"><span class="label">Enrollment</span><span class="val">186 / 200</span></div>
+          <div class="metric"><span class="label">Deadline</span><span class="val">07:00 · 4h 12m</span></div>
+        </div>
+        <p class="util-note">Numbers use the font's own digits (no matching mono) — fine, but they look less like true data.</p>
+        <div class="ctas">
+          <span class="cta">Classify event</span>
+          <span class="cta ghost">Open case</span>
+        </div>
+      </div>
+      <div class="why">
+        <p><span class="verdict">Verdict</span>It looks strong and serious, like a newspaper headline, and works well for big titles. But it feels more like a <em>newspaper</em> than a precise <em>instrument</em>: at body and data sizes it's a bit busier and less calm than Plex, so it leans toward "authoritative" and gives up a little "composed."</p>
+      </div>
+    </div>
+
+    <!-- A3 Source Sans 3 -->
+    <div class="card">
+      <div class="card-top"><span class="font-name">Source Sans 3</span></div>
+      <div class="spec" style="font-family:'Source Sans 3',sans-serif;">
+        <p class="display">SUSAR Classification</p>
+        <p class="id">Participant P-3042 · Site 3, Mumbai · ONCO-P3-DEL</p>
+        <span class="alert">Grade 3 cardiac arrhythmia — 72h post-dose</span>
+        <p class="crit">Serious · Unexpected · Causally related</p>
+        <p class="body">The event is not listed in the Investigator's Brochure. Heart rate spiked at the Week 18 visit and QTc is trending toward threshold; the on-ground sub-investigator has been notified and is online now.</p>
+        <div class="weights">
+          <span class="w400">Regular 400</span><span class="w500">Medium 500</span><span class="w600">Semibold 600</span><span class="w700">Bold 700</span>
+        </div>
+        <div class="readout">
+          <div class="metric"><span class="label">Heart rate</span><span class="val">142 bpm <span class="up">&#9650;</span></span></div>
+          <div class="metric"><span class="label">QTc</span><span class="val">488 ms</span></div>
+          <div class="metric"><span class="label">Enrollment</span><span class="val">186 / 200</span></div>
+          <div class="metric"><span class="label">Deadline</span><span class="val">07:00 · 4h 12m</span></div>
+        </div>
+        <p class="util-note">Clean and calm, but plain — not much sets it apart from a standard app font.</p>
+        <div class="ctas">
+          <span class="cta">Classify event</span>
+          <span class="cta ghost">Open case</span>
+        </div>
+      </div>
+      <div class="why">
+        <p><span class="verdict">Verdict</span>A calm, plain, very readable workhorse — steady and easy on the eyes. Its weakness is character: it looks generic enough to pass for a template default, so it gives the board little to point to as a real <em>choice</em>. Safe, but forgettable next to Plex.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THEME B ============ -->
+<section class="theme b">
+  <div class="wrap">
+    <div class="theme-head">
+      <span class="theme-tag">Theme B</span>
+      <h2>Clinical Precision</h2>
+    </div>
+    <p class="concepts">precise · consolidated · trustworthy / audit-grade · focused — needs a clean, geometric font with a mono partner so numbers read like real instrument data.</p>
+
+    <!-- B1 Space Grotesk (PICK) -->
+    <div class="card pick">
+      <div class="card-top">
+        <span class="font-name">Space Grotesk + JetBrains Mono</span>
+        <span class="badge">Recommended</span>
+      </div>
+      <div class="spec" style="font-family:'Space Grotesk',sans-serif;">
+        <p class="display">SUSAR Classification</p>
+        <p class="id">Participant P-3042 · Site 3, Mumbai · ONCO-P3-DEL</p>
+        <span class="alert">Grade 3 cardiac arrhythmia — 72h post-dose</span>
+        <p class="crit">Serious · Unexpected · Causally related</p>
+        <p class="body">The event is not listed in the Investigator's Brochure. Heart rate spiked at the Week 18 visit and QTc is trending toward threshold; the on-ground sub-investigator has been notified and is online now.</p>
+        <div class="weights">
+          <span class="w400">Regular 400</span><span class="w500">Medium 500</span><span class="w600">Semibold 600</span><span class="w700">Bold 700</span>
+        </div>
+        <div class="readout" style="font-family:'JetBrains Mono',monospace;">
+          <div class="metric"><span class="label">Heart rate</span><span class="val">142 bpm <span class="up">&#9650;</span></span></div>
+          <div class="metric"><span class="label">QTc</span><span class="val">488 ms</span></div>
+          <div class="metric"><span class="label">Enrollment</span><span class="val">186 / 200</span></div>
+          <div class="metric"><span class="label">Deadline</span><span class="val">07:00 · 4h 12m</span></div>
+        </div>
+        <p class="util-note" style="font-family:'JetBrains Mono',monospace;">Numbers use JetBrains Mono, tabular — the mono font itself makes the data look exact.</p>
+        <div class="ctas">
+          <span class="cta">Classify event</span>
+          <span class="cta ghost">Open case</span>
+        </div>
+      </div>
+      <div class="why">
+        <p><span class="verdict">Why it wins</span>Geometric with unique shapes (the tail on the <em>a</em>, the angled ends) that make it look precise and modern, not generic. Paired with JetBrains Mono for numbers, the data row looks like real instrument output — exactness you can see, which is the whole point of this theme. Risk: in long paragraphs it's a little less comfortable than a warmer font, so we keep body text short.</p>
+      </div>
+    </div>
+
+    <!-- B2 Archivo -->
+    <div class="card">
+      <div class="card-top"><span class="font-name">Archivo</span></div>
+      <div class="spec" style="font-family:'Archivo',sans-serif;">
+        <p class="display">SUSAR Classification</p>
+        <p class="id">Participant P-3042 · Site 3, Mumbai · ONCO-P3-DEL</p>
+        <span class="alert">Grade 3 cardiac arrhythmia — 72h post-dose</span>
+        <p class="crit">Serious · Unexpected · Causally related</p>
+        <p class="body">The event is not listed in the Investigator's Brochure. Heart rate spiked at the Week 18 visit and QTc is trending toward threshold; the on-ground sub-investigator has been notified and is online now.</p>
+        <div class="weights">
+          <span class="w400">Regular 400</span><span class="w500">Medium 500</span><span class="w600">Semibold 600</span><span class="w700">Bold 700</span>
+        </div>
+        <div class="readout" style="font-family:'JetBrains Mono',monospace;">
+          <div class="metric"><span class="label">Heart rate</span><span class="val">142 bpm <span class="up">&#9650;</span></span></div>
+          <div class="metric"><span class="label">QTc</span><span class="val">488 ms</span></div>
+          <div class="metric"><span class="label">Enrollment</span><span class="val">186 / 200</span></div>
+          <div class="metric"><span class="label">Deadline</span><span class="val">07:00 · 4h 12m</span></div>
+        </div>
+        <p class="util-note" style="font-family:'JetBrains Mono',monospace;">Works with the same mono — great for packed tables and labels.</p>
+        <div class="ctas">
+          <span class="cta">Classify event</span>
+          <span class="cta ghost">Open case</span>
+        </div>
+      </div>
+      <div class="why">
+        <p><span class="verdict">Verdict</span>A tight, clean grotesque — great for packed data tables and small labels, and it looks exact. But that tightness can feel cold or cramped unless you give it lots of space, which risks the "sterile" feel this theme has to avoid. Precise, but a bit less distinctive than Space Grotesk.</p>
+      </div>
+    </div>
+
+    <!-- B3 Inter -->
+    <div class="card">
+      <div class="card-top"><span class="font-name">Inter</span></div>
+      <div class="spec" style="font-family:'Inter',sans-serif;">
+        <p class="display">SUSAR Classification</p>
+        <p class="id">Participant P-3042 · Site 3, Mumbai · ONCO-P3-DEL</p>
+        <span class="alert">Grade 3 cardiac arrhythmia — 72h post-dose</span>
+        <p class="crit">Serious · Unexpected · Causally related</p>
+        <p class="body">The event is not listed in the Investigator's Brochure. Heart rate spiked at the Week 18 visit and QTc is trending toward threshold; the on-ground sub-investigator has been notified and is online now.</p>
+        <div class="weights">
+          <span class="w400">Regular 400</span><span class="w500">Medium 500</span><span class="w600">Semibold 600</span><span class="w700">Bold 700</span>
+        </div>
+        <div class="readout" style="font-family:'JetBrains Mono',monospace;">
+          <div class="metric"><span class="label">Heart rate</span><span class="val">142 bpm <span class="up">&#9650;</span></span></div>
+          <div class="metric"><span class="label">QTc</span><span class="val">488 ms</span></div>
+          <div class="metric"><span class="label">Enrollment</span><span class="val">186 / 200</span></div>
+          <div class="metric"><span class="label">Deadline</span><span class="val">07:00 · 4h 12m</span></div>
+        </div>
+        <p class="util-note" style="font-family:'JetBrains Mono',monospace;">Extremely easy to read — but used just about everywhere.</p>
+        <div class="ctas">
+          <span class="cta">Classify event</span>
+          <span class="cta ghost">Open case</span>
+        </div>
+      </div>
+      <div class="why">
+        <p><span class="verdict">Verdict</span>The easiest to read and most neutral option, and truly precise in how it's built. The problem: it's been the default app font for the last decade — picking it makes the board hard to defend as a real decision, and it leaves the two themes looking too much alike.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Recommendation:</b> IBM Plex Sans for Composed Command, Space Grotesk for Clinical Precision — each paired with a tabular mono for numbers. The two picks are different enough that the boards look like separate bets at a glance, which is the whole reason to test them side by side.</p>
+  </div>
+</footer>
+
+</body>
+</html>

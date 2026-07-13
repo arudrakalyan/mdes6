@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrialOS · SUSAR Classification — Final Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pg-ink:#141a1c;--pg-soft:#43514f;--pg-muted:#6b7b7a;--pg-line:#e4ebea;--pg-bg:#eef2f1;--maxw:1180px;
+    --ink:#0c1f1e;--soft:#3a4f4d;--muted:#647775;--faint:#8a9a98;--line:#e2eae9;--card:#fff;--bg:#f5f8f8;--field:#eef3f2;
+    --acc:#013A40;--keppel:#5AA698;--keppel-soft:#e7f2ef;--acc-soft:#e7f2ef;
+    --caut:#b67912;--caut-soft:#fbf1de;--alert:#bb3326;--alert-soft:#fbeae8;--alert-line:#f0c4bd;
+    --success:#2f7155;--success-soft:#e6f1ec;
+    --sidebar:#012326;--sidebar-fg:#bcd2ce;--sidebar-dim:#6f8b87;--sidebar-active:#013A40;
+    --shadow:0 1px 2px rgba(1,35,38,.05),0 6px 22px rgba(1,35,38,.05);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--pg-bg);color:var(--pg-ink);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
+  .mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;}
+  svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  svg.ic.sm{width:14px;height:14px;}
+
+  header.pg{padding:54px 0 24px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--pg-muted);font-weight:600;}
+  header.pg h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;margin:12px 0 10px;font-weight:700;}
+  header.pg p{max-width:76ch;color:var(--pg-soft);font-size:15.5px;margin:0;}
+  .sec-lab{padding:30px 0 14px;}
+  .sec-lab .k{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--keppel);font-weight:600;}
+  .sec-lab h2{font-size:22px;margin:4px 0 4px;font-weight:700;letter-spacing:-.01em;}
+  .sec-lab p{color:var(--pg-soft);font-size:14px;margin:0;max-width:80ch;}
+
+  /* browser chrome */
+  .win{border-radius:14px;overflow:hidden;box-shadow:0 14px 48px rgba(20,26,28,.15);border:1px solid rgba(0,0,0,.08);margin-bottom:10px;}
+  .win-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#e9edec;border-bottom:1px solid rgba(0,0,0,.06);}
+  .win-bar .dot{width:11px;height:11px;border-radius:50%;}
+  .win-url{margin-left:12px;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:#7a8a88;background:#fff;border-radius:6px;padding:4px 12px;flex:1;max-width:360px;}
+
+  /* app shell */
+  .app{display:grid;grid-template-columns:216px 1fr;background:var(--bg);}
+  .sidebar{background:var(--sidebar);color:var(--sidebar-fg);display:flex;flex-direction:column;padding:18px 12px;}
+  .brand{display:flex;align-items:center;gap:9px;padding:6px 8px 20px;}
+  .brand .logo{width:28px;height:28px;border-radius:7px;background:var(--keppel);display:grid;place-items:center;color:#012326;}
+  .brand b{color:#fff;font-size:16px;font-weight:700;letter-spacing:-.01em;}
+  .nav-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--sidebar-dim);padding:12px 10px 6px;}
+  .nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;color:var(--sidebar-fg);text-decoration:none;font-size:13px;font-weight:500;margin-bottom:1px;}
+  .nav a .ic{color:var(--keppel);}
+  .nav a.active{background:var(--sidebar-active);color:#fff;}
+  .side-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;display:flex;align-items:center;gap:9px;padding-left:8px;}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--keppel);color:#012326;display:grid;place-items:center;font-weight:700;font-size:12px;}
+  .side-foot .nm{color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;}
+  .side-foot .rl{color:var(--sidebar-dim);font-size:11px;}
+
+  .main{padding:22px 26px 28px;min-width:0;}
+  .s-strip{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px;}
+  .s-strip .back{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;}
+  .s-strip .pid{font-weight:700;font-size:16px;letter-spacing:-.01em;}
+  .s-strip .pmeta{color:var(--muted);font-size:12.5px;}
+  .s-strip .evt{margin-left:auto;display:flex;align-items:center;gap:12px;}
+  .evt .badge{font-size:12px;font-weight:600;padding:4px 11px;border-radius:100px;background:var(--alert-soft);color:var(--alert);border:1px solid var(--alert-line);}
+  .evt .dl{font-size:12.5px;font-weight:600;color:var(--alert);display:flex;align-items:center;gap:5px;}
+  .s-title{font-size:22px;font-weight:700;letter-spacing:-.015em;margin:0 0 4px;}
+  .s-sub{color:var(--muted);font-size:13.5px;margin:0 0 22px;}
+
+  .body-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:22px;align-items:start;}
+  .colhead{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 12px;}
+
+  /* criterion */
+  .crit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px;position:relative;box-shadow:var(--shadow);}
+  .crit .rule{position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:100px;}
+  .crit .ch{display:flex;align-items:center;gap:11px;margin-bottom:7px;}
+  .crit .cnum{width:22px;height:22px;border-radius:50%;background:var(--field);color:var(--soft);display:grid;place-items:center;font-size:12px;font-weight:600;font-family:"JetBrains Mono",monospace;flex:none;}
+  .crit .cn{font-weight:600;font-size:15.5px;}
+  .metchip{margin-left:auto;font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:100px;display:inline-flex;align-items:center;gap:6px;}
+  .metchip .d{width:7px;height:7px;border-radius:50%;}
+  .metchip.met{background:var(--alert-soft);color:var(--alert);} .metchip.met .d{background:var(--alert);}
+  .metchip.susp{background:var(--caut-soft);color:var(--caut);} .metchip.susp .d{background:var(--caut);}
+  .cdef{font-size:12.5px;color:var(--muted);margin:0 0 14px;max-width:60ch;}
+  .evbox{background:var(--field);border-radius:9px;padding:12px 14px;}
+  .ev{display:flex;gap:12px;align-items:center;padding:7px 0;font-size:13px;}
+  .ev + .ev{border-top:1px solid #e4ebea;}
+  .ev .evk{color:var(--muted);min-width:92px;font-size:12px;flex:none;}
+  .ev .evv{font-weight:500;}
+  .ev .flag{color:var(--alert);font-weight:600;} .ev .flag.caut{color:var(--caut);}
+  .hrspark{display:inline-flex;align-items:center;gap:9px;}
+  .hrspark .lbl{font-size:10.5px;color:var(--muted);font-family:"JetBrains Mono",monospace;}
+  .qtc{flex:1;}
+  .qtc .qt{height:10px;border-radius:100px;background:#e0e8e7;position:relative;}
+  .qtc .qf{position:absolute;left:0;top:0;height:100%;border-radius:100px;background:var(--alert);}
+  .qtc .qthr{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);}
+  .qtc .qthr::after{content:"470";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:8.5px;color:var(--muted);font-family:"JetBrains Mono",monospace;}
+  .qtc .qcap{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:8px;font-family:"JetBrains Mono",monospace;}
+
+  /* decision */
+  .dpanel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:var(--shadow);position:sticky;top:16px;}
+  .dpanel .dh{font-weight:600;font-size:15.5px;margin:0 0 5px;}
+  .helper{font-size:12.5px;color:var(--soft);background:var(--keppel-soft);border:1px solid #cfe6df;border-radius:8px;padding:9px 12px;margin:0 0 16px;display:flex;gap:8px;}
+  .helper .ic{color:var(--keppel);margin-top:1px;}
+  .opt{display:flex;gap:11px;padding:13px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;cursor:pointer;}
+  .opt .radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--faint);flex:none;margin-top:1px;position:relative;}
+  .opt.sel{border-color:var(--acc);background:var(--acc-soft);}
+  .opt.sel .radio{border-color:var(--acc);}
+  .opt.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--acc);}
+  .opt .ot{font-weight:600;font-size:13.5px;}
+  .opt .od{font-size:12px;color:var(--muted);margin-top:2px;}
+  .opt .hint{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--caut);background:var(--caut-soft);border:1px solid #e6cf9e;padding:2px 8px;border-radius:100px;height:fit-content;}
+  .field{margin:16px 0;}
+  .field .fl{font-size:12px;font-weight:600;color:var(--soft);margin-bottom:6px;display:block;}
+  .field .fbox{border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:11px 13px;font-size:12.5px;color:var(--soft);line-height:1.5;}
+  .chk{display:flex;align-items:center;gap:10px;font-size:13px;padding:6px 0 16px;}
+  .chk .box{width:18px;height:18px;border-radius:5px;border:2px solid var(--faint);flex:none;display:grid;place-items:center;color:#fff;}
+  .chk.on .box{background:var(--acc);border-color:var(--acc);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:13px 18px;border:1px solid transparent;cursor:pointer;width:100%;}
+  .btn.confirm{background:var(--acc);color:#fff;}
+  .btn.confirm:hover{background:#012e33;}
+
+  /* done state */
+  .done-head{display:flex;align-items:center;gap:14px;background:var(--success-soft);border:1px solid #cbe3d6;border-radius:12px;padding:18px 20px;margin-bottom:20px;}
+  .done-head .dc{width:44px;height:44px;border-radius:50%;background:var(--success);color:#fff;display:grid;place-items:center;flex:none;}
+  .done-head h3{margin:0;font-size:17px;font-weight:700;}
+  .done-head p{margin:2px 0 0;font-size:13px;color:var(--soft);}
+  .next-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+  .ncard{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px;box-shadow:var(--shadow);}
+  .ncard .nh{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px;}
+  .ntask{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;}
+  .ntask + .ntask{border-top:1px solid var(--line);}
+  .ntask .tick{width:20px;height:20px;border-radius:50%;background:var(--success-soft);color:var(--success);display:grid;place-items:center;flex:none;}
+  .ntask .due{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--muted);}
+  .ntask .due.crit{color:var(--alert);}
+  .done-cta{display:flex;gap:12px;align-items:center;}
+  .done-cta .btn{width:auto;}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--soft);}
+
+  /* rationale */
+  .rtable{background:#fff;border:1px solid var(--pg-line);border-radius:12px;overflow:hidden;}
+  .rrow{display:grid;grid-template-columns:1.4fr .8fr 1.8fr;gap:0;border-top:1px solid var(--pg-line);}
+  .rrow:first-child{border-top:0;}
+  .rrow.h{background:#013A40;}
+  .rrow.h .rc{color:#fff;font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;}
+  .rc{padding:13px 16px;font-size:13.5px;}
+  .rc.el{font-weight:600;color:var(--pg-ink);}
+  .rc.src{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--keppel);font-weight:600;}
+  .rc.why{color:var(--pg-soft);border-left:1px solid var(--pg-line);}
+  .rrow.h .rc.why{border-left-color:rgba(255,255,255,.15);}
+  .rejected{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .rej{background:#fff;border:1px solid var(--pg-line);border-radius:11px;padding:15px 17px;}
+  .rej h4{margin:0 0 6px;font-size:13.5px;}
+  .rej p{margin:0;font-size:13px;color:var(--pg-soft);}
+  .rej .x{color:#bb3326;font-weight:700;}
+
+  footer{padding:34px 0 70px;}
+  footer .note{background:#fff;border:1px solid var(--pg-line);border-left:3px solid var(--keppel);border-radius:10px;padding:15px 18px;font-size:13.5px;color:var(--pg-soft);max-width:82ch;}
+
+  @media (max-width:860px){
+    .app{grid-template-columns:1fr;} .sidebar{flex-direction:row;flex-wrap:wrap;align-items:center;} .nav{display:flex;flex-wrap:wrap;} .nav-label,.side-foot{display:none;}
+    .body-grid,.next-grid,.rejected{grid-template-columns:1fr;} .dpanel{position:static;}
+    .rrow{grid-template-columns:1fr;} .rc.why{border-left:0;border-top:1px solid var(--pg-line);}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.5L4.7 20.5a1 1 0 0 0 .9 1.5h12.8a1 1 0 0 0 .9-1.5L14 9.5V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/></symbol>
+</defs></svg>
+
+<header class="pg"><div class="wrap">
+  <div class="eyebrow">Final recommended design · Part 2</div>
+  <h1>SUSAR Classification — converged</h1>
+  <p>One best design, made from the strongest parts of the four earlier tries. Variation 1 gives the backbone: each piece of evidence sits under the criterion it supports. Variation 3 makes the risky numbers look risky. Variation 2 adds calmer spacing and pacing. We left out Variation 4's habit of showing the verdict first, so the PI is not pushed to just rubber-stamp it.</p>
+</div></header>
+
+<!-- CONVERGED MAIN SCREEN -->
+<div class="wrap">
+  <div class="sec-lab"><span class="k">01</span><h2>The converged screen</h2><p>Shown inside the full app, matching the dashboard — this is the review-and-decide state.</p></div>
+
+  <div class="win">
+    <div class="win-bar"><span class="dot" style="background:#f2685f"></span><span class="dot" style="background:#f5bf4f"></span><span class="dot" style="background:#62c554"></span><span class="win-url">trialos.app / classify / P-3042</span></div>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px;height:16px;stroke-width:2.4"><use href="#i-flask"/></svg></span><b>TrialOS</b></div>
+        <div class="nav-label">Operations</div>
+        <nav class="nav">
+          <a href="#"><svg class="ic"><use href="#i-dash"/></svg> Dashboard</a>
+          <a href="#" class="active"><svg class="ic"><use href="#i-users"/></svg> Participants</a>
+          <a href="#"><svg class="ic"><use href="#i-flask"/></svg> Trials</a>
+          <a href="#"><svg class="ic"><use href="#i-file"/></svg> Reports</a>
+        </nav>
+        <div class="side-foot"><span class="avatar">MN</span><div><div class="nm">Dr. Meera Nair</div><div class="rl">Principal Investigator</div></div></div>
+      </aside>
+
+      <main class="main">
+        <div class="s-strip">
+          <span class="back"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Case</span>
+          <div><span class="pid">P-3042</span> <span class="pmeta">· ONCO-P3-DEL · Site 3, Mumbai</span></div>
+          <div class="evt"><span class="badge">Grade 3 cardiac arrhythmia</span><span class="dl"><svg class="ic sm"><use href="#i-clock"/></svg><span class="mono">Report due 4h 12m</span></span></div>
+        </div>
+
+        <h3 class="s-title">SUSAR classification</h3>
+        <p class="s-sub">Assess the event against the three regulatory criteria, then record your decision.</p>
+
+        <div class="body-grid">
+          <!-- evidence-under-criterion (V1 backbone + V3 data) -->
+          <div>
+            <p class="colhead">Regulatory criteria &amp; evidence</p>
+            <div class="crit"><div class="rule" style="background:var(--alert)"></div>
+              <div class="ch"><span class="cnum">1</span><span class="cn">Serious</span><span class="metchip met"><span class="d"></span>Met</span></div>
+              <p class="cdef">Results in death, is life-threatening, requires hospitalisation, or is otherwise medically significant.</p>
+              <div class="evbox">
+                <div class="ev"><span class="evk">Event grade</span><span class="evv">Grade 3 <span class="flag">— medically significant</span></span></div>
+                <div class="ev"><span class="evk">Heart rate</span><span class="evv"><span class="hrspark"><span class="mono flag">142 bpm</span><svg width="96" height="22" viewBox="0 0 96 22"><polyline points="0,16 16,15 32,16 48,14 64,15 78,4 96,2" fill="none" stroke="#bb3326" stroke-width="1.7"/><circle cx="78" cy="4" r="2.8" fill="#bb3326"/></svg><span class="lbl">spike · Week 18</span></span></span></div>
+              </div>
+            </div>
+            <div class="crit"><div class="rule" style="background:var(--alert)"></div>
+              <div class="ch"><span class="cnum">2</span><span class="cn">Unexpected</span><span class="metchip met"><span class="d"></span>Met</span></div>
+              <p class="cdef">Nature or severity is not consistent with the Investigator's Brochure.</p>
+              <div class="evbox">
+                <div class="ev"><span class="evk">IB reference</span><span class="evv">Not listed in IB v4.2 <span class="flag">— unexpected</span></span></div>
+              </div>
+            </div>
+            <div class="crit"><div class="rule" style="background:var(--caut)"></div>
+              <div class="ch"><span class="cnum">3</span><span class="cn">Causally related</span><span class="metchip susp"><span class="d"></span>Suspected</span></div>
+              <p class="cdef">A reasonable possibility that the investigational product caused the event.</p>
+              <div class="evbox">
+                <div class="ev"><span class="evk">Temporal link</span><span class="evv">Onset 72h post-dose <span class="flag caut">— plausible</span></span></div>
+                <div class="ev"><span class="evk">QTc</span><div class="qtc"><div class="qt"><div class="qf" style="width:82%"></div><div class="qthr" style="left:70%"></div></div><div class="qcap"><span>420</span><span class="flag">488 ms · trending up</span><span>500</span></div></div></div>
+                <div class="ev"><span class="evk">Alternatives</span><span class="evv">No alternative cause identified</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- decision (no pre-selection; evidence as helper, not default) -->
+          <div>
+            <p class="colhead">Your classification</p>
+            <div class="dpanel">
+              <p class="dh">Record your decision</p>
+              <div class="helper"><svg class="ic sm"><use href="#i-info"/></svg><span>Evidence indicates all three criteria are met or suspected. Your assessment is required — nothing is pre-selected.</span></div>
+              <div class="opt sel"><span class="radio"></span><div><div class="ot">SUSAR</div><div class="od">Serious, unexpected &amp; suspected causally related</div></div></div>
+              <div class="opt"><span class="radio"></span><div><div class="ot">Serious, but expected</div><div class="od">SAE — reportable, not a SUSAR</div></div></div>
+              <div class="opt"><span class="radio"></span><div><div class="ot">Non-serious adverse event</div><div class="od">Does not meet the seriousness criterion</div></div></div>
+              <div class="opt"><span class="radio"></span><div><div class="ot">Needs further information</div><div class="od">Insufficient evidence to classify</div></div></div>
+              <div class="field"><span class="fl">Clinical rationale</span><div class="fbox">Grade 3 arrhythmia not listed in IB v4.2, temporally linked to dose (72h) with QTc trending toward threshold and no alternative cause identified.</div></div>
+              <div class="chk on"><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> Notify medical monitor automatically</div>
+              <button class="btn confirm">Confirm classification <svg class="ic sm"><use href="#i-arrow-r"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- DONE STATE -->
+<div class="wrap">
+  <div class="sec-lab"><span class="k">02</span><h2>The calm done-state</h2><p>The key moment: after you confirm, the screen calms down instead of raising alarm. It shows what the system started on its own and the clear next step.</p></div>
+
+  <div class="win">
+    <div class="win-bar"><span class="dot" style="background:#f2685f"></span><span class="dot" style="background:#f5bf4f"></span><span class="dot" style="background:#62c554"></span><span class="win-url">trialos.app / classify / P-3042 / confirmed</span></div>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px;height:16px;stroke-width:2.4"><use href="#i-flask"/></svg></span><b>TrialOS</b></div>
+        <div class="nav-label">Operations</div>
+        <nav class="nav">
+          <a href="#"><svg class="ic"><use href="#i-dash"/></svg> Dashboard</a>
+          <a href="#" class="active"><svg class="ic"><use href="#i-users"/></svg> Participants</a>
+          <a href="#"><svg class="ic"><use href="#i-flask"/></svg> Trials</a>
+          <a href="#"><svg class="ic"><use href="#i-file"/></svg> Reports</a>
+        </nav>
+        <div class="side-foot"><span class="avatar">MN</span><div><div class="nm">Dr. Meera Nair</div><div class="rl">Principal Investigator</div></div></div>
+      </aside>
+
+      <main class="main">
+        <div class="s-strip">
+          <span class="back"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Case</span>
+          <div><span class="pid">P-3042</span> <span class="pmeta">· ONCO-P3-DEL · Site 3, Mumbai</span></div>
+        </div>
+
+        <div class="done-head">
+          <div class="dc"><svg class="ic"><use href="#i-check"/></svg></div>
+          <div><h3>Classified as SUSAR</h3><p>Recorded by Dr. Meera Nair · <span class="mono">22 Jun 2026, 06:48</span>. The reporting workflow has been set in motion.</p></div>
+        </div>
+
+        <div class="next-grid">
+          <div class="ncard">
+            <div class="nh"><svg class="ic sm"><use href="#i-clock"/></svg> Deadlines set</div>
+            <div class="ntask"><span class="tick"><svg class="ic sm"><use href="#i-check"/></svg></span> SAE report to DCGI <span class="due crit mono">4h 12m</span></div>
+            <div class="ntask"><span class="tick"><svg class="ic sm"><use href="#i-check"/></svg></span> SUSAR notification <span class="due mono">23h</span></div>
+          </div>
+          <div class="ncard">
+            <div class="nh"><svg class="ic sm"><use href="#i-bell"/></svg> Notifications sent</div>
+            <div class="ntask"><span class="tick"><svg class="ic sm"><use href="#i-check"/></svg></span> Medical monitor <span class="due mono">just now</span></div>
+            <div class="ntask"><span class="tick"><svg class="ic sm"><use href="#i-check"/></svg></span> Sub-investigator, Site 3 <span class="due mono">just now</span></div>
+          </div>
+        </div>
+
+        <div class="done-cta">
+          <button class="btn confirm" style="width:auto;">Proceed to SAE report <svg class="ic sm"><use href="#i-arrow-r"/></svg></button>
+          <button class="btn ghost" style="width:auto;">Back to case</button>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- RATIONALE -->
+<div class="wrap">
+  <div class="sec-lab"><span class="k">03</span><h2>How it converges</h2><p>What each part is, which earlier try it came from, and why it made the final design.</p></div>
+
+  <div class="rtable">
+    <div class="rrow h"><div class="rc">Element</div><div class="rc">From</div><div class="rc why">Why it was kept</div></div>
+    <div class="rrow"><div class="rc el">Two-column evidence-under-criterion layout</div><div class="rc src">Variation 1</div><div class="rc why">Keeps the criteria and the decision on one screen, and ties each criterion to its evidence. It is the cleanest way to pair them, and it fits the concept board best.</div></div>
+    <div class="rrow"><div class="rc el">Inline data visualisation — HR spike &amp; QTc gauge</div><div class="rc src">Variation 3</div><div class="rc why">Makes the risky numbers look risky without needing a full dark cockpit. The spike and the gauge nearing its limit show the danger at a glance.</div></div>
+    <div class="rrow"><div class="rc el">Generous spacing, evidence in calm grouped boxes</div><div class="rc src">Variation 2</div><div class="rc why">Opens up Variation 1's tight layout so the screen stays calm under pressure. It meets the "not alarming" goal while keeping everything on one screen.</div></div>
+    <div class="rrow"><div class="rc el">No pre-selected verdict; evidence shown as a helper note</div><div class="rc src">Rejects Variation 4</div><div class="rc why">Guides the PI without deciding for them. It protects their clinical judgment and keeps the decision a real, accountable choice, not a rubber-stamp.</div></div>
+    <div class="rrow"><div class="rc el">Reserved amber → red grammar on chips &amp; evidence</div><div class="rc src">Visual system</div><div class="rc why">Shows seriousness the same way each time, and only where it is warranted. So the screen looks calm by default, and colour means something when it shows up.</div></div>
+    <div class="rrow"><div class="rc el">Calm confirmatory done-state with auto-triggered next steps</div><div class="rc src">Challenge 06</div><div class="rc why">Turns the most stressful moment into a calm ending. It shows what the system took care of and the way forward, staying "composed, not alarming."</div></div>
+  </div>
+
+  <div class="rejected">
+    <div class="rej"><h4><span class="x">✕</span> Verdict-first (V4)</h4><p>Fastest to confirm, but showing the answer first can cause automation bias — it nudges the PI to accept instead of assess. We kept its calm restraint but dropped this pattern.</p></div>
+    <div class="rej"><h4><span class="x">✕</span> Full dark cockpit (V3)</h4><p>Great for highlighting data, but too different from the rest of the product. We kept the strong data focus but dropped the dark theme so every screen matches.</p></div>
+  </div>
+</div>
+
+<footer><div class="wrap">
+  <div class="note"><b>Next — Part 3:</b> take this final design across the two workflows (Assess &amp; Classify, then Report &amp; Contain), including the empty, error, and filled/active states for each screen, then build the clickable prototype.</div>
+</div></footer>
+
+</body>
+</html>

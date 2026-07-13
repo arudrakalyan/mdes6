@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrialOS · Trial Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Clinical Precision tokens (shadcn-style) ---------- */
+  :root{
+    --bg:#f5f8f8; --card:#ffffff;
+    --fg:#0c1f1e; --fg-soft:#3a4f4d;
+    --muted:#647775; --muted-2:#8a9a98;
+    --border:#e2eae9; --border-strong:#cddbd9;
+    --field:#f0f5f4;
+    --sidebar:#012326; --sidebar-fg:#bcd2ce; --sidebar-fg-dim:#6f8b87; --sidebar-active:#013A40;
+    --primary:#013A40; --primary-fg:#ffffff;
+    --keppel:#5AA698; --keppel-soft:#e7f2ef;
+    --info:#2f6d8a; --info-soft:#e5eff4;
+    --caution:#b67912; --caution-soft:#fbf1de; --caution-line:#e6cf9e;
+    --critical:#bb3326; --critical-soft:#fbeae8; --critical-line:#f0c4bd;
+    --success:#2f7155; --success-soft:#e6f1ec;
+    --r:10px; --r-sm:7px; --r-xs:5px;
+    --shadow:0 1px 2px rgba(1,35,38,.05),0 2px 8px rgba(1,35,38,.04);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:"Space Grotesk",system-ui,sans-serif; font-size:14px; line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"JetBrains Mono",monospace; font-variant-numeric:tabular-nums;}
+  svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  svg.ic.sm{width:15px;height:15px;}
+  svg.ic.lg{width:20px;height:20px;}
+
+  /* ---------- app shell ---------- */
+  .app{display:grid; grid-template-columns:248px 1fr; min-height:100vh;}
+
+  /* sidebar */
+  .sidebar{background:var(--sidebar); color:var(--sidebar-fg); display:flex; flex-direction:column; padding:20px 14px; position:sticky; top:0; height:100vh;}
+  .brand{display:flex; align-items:center; gap:10px; padding:6px 8px 22px;}
+  .brand .logo{width:30px;height:30px;border-radius:8px;background:var(--keppel);display:grid;place-items:center;color:#012326;}
+  .brand .logo svg{width:18px;height:18px;stroke-width:2.4;}
+  .brand b{color:#fff; font-size:17px; letter-spacing:-.01em; font-weight:700;}
+  .nav-label{font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--sidebar-fg-dim); padding:14px 10px 6px;}
+  .nav a{display:flex; align-items:center; gap:11px; padding:9px 10px; border-radius:var(--r-sm); color:var(--sidebar-fg); text-decoration:none; font-size:13.5px; font-weight:500; margin-bottom:1px;}
+  .nav a:hover{background:rgba(255,255,255,.05); color:#fff;}
+  .nav a.active{background:var(--sidebar-active); color:#fff;}
+  .nav a .ic{color:var(--keppel);}
+  .nav a.active .ic{color:var(--keppel);}
+  .side-foot{margin-top:auto; border-top:1px solid rgba(255,255,255,.08); padding-top:14px;}
+  .user{display:flex; align-items:center; gap:10px; padding:6px 8px;}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--keppel);color:#012326;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;}
+  .user .nm{color:#fff;font-size:13px;font-weight:600;line-height:1.2;}
+  .user .rl{color:var(--sidebar-fg-dim);font-size:11.5px;}
+
+  /* main */
+  .main{min-width:0; padding:22px 28px 56px;}
+  .topbar{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:20px;}
+  .topbar h1{font-size:22px; font-weight:700; letter-spacing:-.02em; margin:0;}
+  .topbar .sub{color:var(--muted); font-size:13px; margin-top:3px;}
+  .top-tools{display:flex; align-items:center; gap:10px;}
+  .search{display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:8px 11px; color:var(--muted); width:240px;}
+  .search input{border:0; outline:0; background:none; font:inherit; color:var(--fg); width:100%;}
+  .icon-btn{position:relative; width:38px;height:38px; display:grid; place-items:center; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--fg-soft); cursor:pointer;}
+  .icon-btn .dot{position:absolute; top:7px; right:8px; width:7px;height:7px;border-radius:50%; background:var(--critical); border:2px solid var(--card);}
+  .chip-today{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 11px;font-size:13px;font-weight:500;color:var(--fg-soft);}
+
+  /* ---------- alert tray ---------- */
+  .tray{background:var(--card); border:1px solid var(--border); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden; margin-bottom:18px;}
+  .tray-head{display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--border);}
+  .tray-head .t{display:flex; align-items:center; gap:9px; font-weight:600; font-size:14px;}
+  .tray-head .t .ic{color:var(--critical);}
+  .count-pill{background:var(--critical-soft); color:var(--critical); border:1px solid var(--critical-line); font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:100px;}
+  .expand{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;font-weight:500;cursor:pointer;background:none;border:0;}
+  .alert-row{display:flex; align-items:flex-start; gap:13px; padding:13px 16px;}
+  .alert-row + .alert-row{border-top:1px solid var(--border);}
+  .sev{width:4px; align-self:stretch; border-radius:100px; flex:none;}
+  .sev.crit{background:var(--critical);} .sev.caut{background:var(--caution);}
+  .alert-ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;flex:none;}
+  .alert-ic.crit{background:var(--critical-soft);color:var(--critical);}
+  .alert-ic.caut{background:var(--caution-soft);color:var(--caution);}
+  .alert-body{flex:1;min-width:0;}
+  .alert-body .ttl{font-weight:600; font-size:13.5px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
+  .tag{font-size:10.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:2px 7px; border-radius:var(--r-xs);}
+  .tag.crit{background:var(--critical-soft);color:var(--critical);}
+  .tag.caut{background:var(--caution-soft);color:var(--caution);}
+  .alert-body .meta{color:var(--muted); font-size:12.5px; margin-top:3px;}
+  .alert-act{display:flex; align-items:center; gap:8px; flex:none;}
+  .btn{display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:13px; font-weight:600; border-radius:var(--r-sm); padding:8px 13px; cursor:pointer; border:1px solid transparent; white-space:nowrap;}
+  .btn.primary{background:var(--primary); color:var(--primary-fg);}
+  .btn.primary:hover{background:#012e33;}
+  .btn.ghost{background:var(--card); color:var(--fg-soft); border-color:var(--border-strong);}
+  .btn.ghost:hover{background:var(--field);}
+  .btn.danger{background:var(--critical); color:#fff;}
+  .btn.sm{padding:6px 11px; font-size:12.5px;}
+  .countdown{font-size:12.5px; font-weight:600;}
+  .countdown.crit{color:var(--critical);} .countdown.caut{color:var(--caution);}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px;}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:15px 16px; box-shadow:var(--shadow);}
+  .stat .lab{display:flex;align-items:center;gap:8px;color:var(--muted); font-size:12.5px; font-weight:500;}
+  .stat .lab .ic{color:var(--keppel);}
+  .stat .val{font-size:28px; font-weight:700; letter-spacing:-.02em; margin-top:8px; display:flex; align-items:baseline; gap:9px;}
+  .delta{font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:3px;}
+  .delta.up{color:var(--critical);} .delta.flat{color:var(--muted);}
+  .stat.warn .val{color:var(--critical);}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:var(--r); box-shadow:var(--shadow);}
+  .panel-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border-bottom:1px solid var(--border);}
+  .panel-head h2{font-size:14.5px; font-weight:600; margin:0; display:flex; align-items:center; gap:9px;}
+  .panel-head h2 .ic{color:var(--muted);}
+  .link{color:var(--info); font-size:12.5px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px;}
+
+  /* enrollment overview */
+  .enroll{margin-bottom:18px;}
+  .enroll-grid{padding:6px 16px 16px;}
+  .erow{display:grid; grid-template-columns:170px 1fr 132px; align-items:center; gap:16px; padding:13px 0; border-bottom:1px solid var(--border);}
+  .erow:last-child{border-bottom:0;}
+  .erow .trial{font-weight:600; font-size:13.5px;}
+  .erow .trial small{display:block; color:var(--muted); font-weight:500; font-size:12px; margin-top:2px;}
+  .track{position:relative; height:11px; background:var(--field); border-radius:100px; overflow:visible;}
+  .fill{position:absolute; left:0; top:0; height:100%; border-radius:100px;}
+  .fill.ok{background:var(--keppel);} .fill.behind{background:var(--caution);} .fill.crit{background:var(--critical);}
+  .target{position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--fg); border-radius:2px;}
+  .target::after{content:"TARGET"; position:absolute; top:-15px; left:50%; transform:translateX(-50%); font-size:8.5px; letter-spacing:.08em; color:var(--muted); font-family:"JetBrains Mono",monospace; white-space:nowrap;}
+  .epair{display:flex; align-items:center; justify-content:flex-end; gap:10px;}
+  .epair .num{font-size:13px; font-weight:600;}
+  .pace{font-size:11px; font-weight:600; padding:2px 8px; border-radius:100px; white-space:nowrap;}
+  .pace.ok{background:var(--keppel-soft); color:#2c7a6b;}
+  .pace.behind{background:var(--caution-soft); color:var(--caution);}
+  .pace.crit{background:var(--critical-soft); color:var(--critical);}
+
+  /* split */
+  .split{display:grid; grid-template-columns:1.75fr 1fr; gap:18px; align-items:start;}
+
+  /* tabs + table */
+  .tabs{display:flex; align-items:center; gap:4px;}
+  .tab{font:inherit; font-size:13px; font-weight:500; color:var(--muted); background:none; border:0; padding:6px 11px; border-radius:var(--r-sm); cursor:pointer; display:flex; align-items:center; gap:6px;}
+  .tab.active{background:var(--field); color:var(--fg); font-weight:600;}
+  .tab .n{font-size:11px; background:var(--border); color:var(--fg-soft); border-radius:100px; padding:0 6px; font-family:"JetBrains Mono",monospace;}
+  .tab.active .n{background:var(--keppel); color:#012326;}
+  .search.mini{width:160px; padding:6px 10px;}
+  table{width:100%; border-collapse:collapse;}
+  thead th{text-align:left; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); font-weight:600; padding:10px 16px; border-bottom:1px solid var(--border);}
+  tbody td{padding:13px 16px; border-bottom:1px solid var(--border); font-size:13.5px; vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:0;}
+  tbody tr:hover{background:var(--field);}
+  .tname{font-weight:600;}
+  .tname small{display:block; color:var(--muted); font-weight:500; font-size:12px; margin-top:1px;}
+  .phase{font-size:12px; font-weight:600; color:var(--fg-soft); background:var(--field); border:1px solid var(--border); border-radius:var(--r-xs); padding:2px 8px; white-space:nowrap;}
+  .minibar{display:flex; align-items:center; gap:9px;}
+  .minibar .mtrack{width:74px; height:7px; background:var(--field); border-radius:100px; overflow:hidden;}
+  .minibar .mfill{height:100%; border-radius:100px;}
+  .risk{display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; padding:3px 10px; border-radius:100px;}
+  .risk .rd{width:7px;height:7px;border-radius:50%;}
+  .risk.high{background:var(--critical-soft); color:var(--critical);} .risk.high .rd{background:var(--critical);}
+  .risk.mod{background:var(--caution-soft); color:var(--caution);} .risk.mod .rd{background:var(--caution);}
+  .risk.low{background:var(--keppel-soft); color:#2c7a6b;} .risk.low .rd{background:var(--keppel);}
+  .status{font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px; color:var(--fg-soft);}
+  .status .sd{width:6px;height:6px;border-radius:50%; background:var(--keppel);}
+  .status.recruit .sd{background:var(--info);}
+  .status.done{color:var(--muted);} .status.done .sd{background:var(--muted-2);}
+
+  /* deadlines */
+  .dl{display:flex; align-items:flex-start; gap:12px; padding:13px 16px; border-bottom:1px solid var(--border);}
+  .dl:last-child{border-bottom:0;}
+  .dl .bar{width:3px; align-self:stretch; border-radius:100px; flex:none;}
+  .dl .bar.crit{background:var(--critical);} .dl .bar.caut{background:var(--caution);} .dl .bar.calm{background:var(--border-strong);}
+  .dl-body{flex:1; min-width:0;}
+  .dl-body .ti{font-weight:600; font-size:13px;}
+  .dl-body .mt{color:var(--muted); font-size:12px; margin-top:2px;}
+  .dl-time{text-align:right; flex:none;}
+  .dl-time .rem{font-size:12.5px; font-weight:700;}
+  .dl-time .rem.crit{color:var(--critical);} .dl-time .rem.caut{color:var(--caution);} .dl-time .rem.calm{color:var(--fg-soft);}
+  .dl-time .abs{font-size:11px; color:var(--muted); margin-top:1px;}
+
+  /* activity */
+  .feed{padding:6px 0;}
+  .fitem{display:flex; gap:12px; padding:10px 16px;}
+  .fitem .fic{width:30px;height:30px;border-radius:8px;background:var(--field);display:grid;place-items:center;color:var(--muted);flex:none;}
+  .fitem.alert .fic{background:var(--critical-soft); color:var(--critical);}
+  .fitem.online .fic{background:var(--keppel-soft); color:#2c7a6b;}
+  .fitem .fx{font-size:13px;}
+  .fitem .fx b{font-weight:600;}
+  .fitem .ft{color:var(--muted); font-size:11.5px; margin-top:2px;}
+
+  .foot-note{margin-top:22px; color:var(--muted-2); font-size:11.5px; text-align:center;}
+
+  @media (max-width:1080px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;}
+    .nav{display:flex;flex-wrap:wrap;} .nav-label,.side-foot{display:none;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .split{grid-template-columns:1fr;}
+    .erow{grid-template-columns:120px 1fr;} .epair{grid-column:1/-1;justify-content:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== icon sprite (Lucide paths, inlined for offline reliability) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.5L4.7 20.5a1 1 0 0 0 .9 1.5h12.8a1 1 0 0 0 .9-1.5L14 9.5V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M3.5 12h4l2-7 4 14 2-7h4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+  <symbol id="i-tup" viewBox="0 0 24 24"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></symbol>
+  <symbol id="i-arr" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-act" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+</defs></svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#i-flask"/></svg></span>
+      <b>TrialOS</b>
+    </div>
+    <div class="nav-label">Operations</div>
+    <nav class="nav">
+      <a href="#" class="active"><svg class="ic"><use href="#i-dash"/></svg> Dashboard</a>
+      <a href="#"><svg class="ic"><use href="#i-flask"/></svg> Trials</a>
+      <a href="#"><svg class="ic"><use href="#i-users"/></svg> Participants</a>
+      <a href="#"><svg class="ic"><use href="#i-file"/></svg> Reports</a>
+      <a href="#"><svg class="ic"><use href="#i-pin"/></svg> Sites</a>
+    </nav>
+    <div class="side-foot">
+      <div class="user">
+        <span class="avatar">MN</span>
+        <div><div class="nm">Dr. Meera Nair</div><div class="rl">Principal Investigator</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <div class="topbar">
+      <div>
+        <h1>Trial Dashboard</h1>
+        <div class="sub">Tuesday, 22 June 2026 · 3 active trials · 7 sites across India</div>
+      </div>
+      <div class="top-tools">
+        <div class="search"><svg class="ic sm"><use href="#i-search"/></svg><input placeholder="Search trials, participants…"></div>
+        <div class="chip-today"><svg class="ic sm"><use href="#i-cal"/></svg> Today</div>
+        <button class="icon-btn" aria-label="Notifications"><svg class="ic"><use href="#i-bell"/></svg><span class="dot"></span></button>
+      </div>
+    </div>
+
+    <!-- ===== ALERT TRAY (overflow: 2 shown + count) ===== -->
+    <section class="tray">
+      <div class="tray-head">
+        <div class="t"><svg class="ic"><use href="#i-warn"/></svg> Safety &amp; compliance alerts <span class="count-pill">5 active</span></div>
+        <button class="expand">Show 3 more <svg class="ic sm"><use href="#i-chev"/></svg></button>
+      </div>
+
+      <div class="alert-row">
+        <div class="sev crit"></div>
+        <div class="alert-ic crit"><svg class="ic"><use href="#i-heart"/></svg></div>
+        <div class="alert-body">
+          <div class="ttl">Grade 3 cardiac arrhythmia reported <span class="tag crit">SUSAR review</span></div>
+          <div class="meta">P-3042 · Site 3, Mumbai · ONCO-P3-DEL · 72h post-dose · not listed in Investigator's Brochure</div>
+        </div>
+        <div class="alert-act">
+          <span class="countdown crit">Report due 4h 12m</span>
+          <button class="btn primary sm">Review case <svg class="ic sm"><use href="#i-arr"/></svg></button>
+        </div>
+      </div>
+
+      <div class="alert-row">
+        <div class="sev caut"></div>
+        <div class="alert-ic caut"><svg class="ic"><use href="#i-file"/></svg></div>
+        <div class="alert-body">
+          <div class="ttl">Protocol deviation pending sign-off <span class="tag caut">Compliance</span></div>
+          <div class="meta">CARD-P2-MUM · Site 1, Mumbai · awaiting PI acknowledgement</div>
+        </div>
+        <div class="alert-act">
+          <span class="countdown caut">Due in 23h</span>
+          <button class="btn ghost sm">Open</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STATS ===== -->
+    <section class="stats">
+      <div class="stat">
+        <div class="lab"><svg class="ic sm"><use href="#i-flask"/></svg> Active trials</div>
+        <div class="val">3</div>
+      </div>
+      <div class="stat warn">
+        <div class="lab"><svg class="ic sm"><use href="#i-warn"/></svg> Safety events open</div>
+        <div class="val">2 <span class="delta up"><svg class="ic sm" style="width:12px;height:12px"><use href="#i-up"/></svg>1 today</span></div>
+      </div>
+      <div class="stat">
+        <div class="lab"><svg class="ic sm"><use href="#i-clock"/></svg> Deadlines this week</div>
+        <div class="val">5</div>
+      </div>
+      <div class="stat">
+        <div class="lab"><svg class="ic sm"><use href="#i-pin"/></svg> Sites active</div>
+        <div class="val">7 <span class="delta flat">of 7</span></div>
+      </div>
+    </section>
+
+    <!-- ===== ENROLLMENT OVERVIEW (pace encoded) ===== -->
+    <section class="panel enroll">
+      <div class="panel-head">
+        <h2><svg class="ic"><use href="#i-tup"/></svg> Enrollment overview</h2>
+        <a class="link" href="#">View all trials <svg class="ic sm"><use href="#i-arr"/></svg></a>
+      </div>
+      <div class="enroll-grid">
+        <div class="erow">
+          <div class="trial">ONCO-P3-DEL<small>Oncology · Phase 3</small></div>
+          <div class="track"><div class="fill crit" style="width:84%"></div><div class="target" style="left:93%"></div></div>
+          <div class="epair"><span class="num mono">186/200</span><span class="pace crit">Behind</span></div>
+        </div>
+        <div class="erow">
+          <div class="trial">CARD-P2-MUM<small>Cardiology · Phase 2</small></div>
+          <div class="track"><div class="fill ok" style="width:70%"></div><div class="target" style="left:70%"></div></div>
+          <div class="epair"><span class="num mono">84/120</span><span class="pace ok">On pace</span></div>
+        </div>
+        <div class="erow">
+          <div class="trial">NEUR-P2-BLR<small>Neurology · Phase 2</small></div>
+          <div class="track"><div class="fill behind" style="width:50%"></div><div class="target" style="left:62%"></div></div>
+          <div class="epair"><span class="num mono">45/90</span><span class="pace behind">Behind</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SPLIT: TABLE + RIGHT COLUMN ===== -->
+    <div class="split">
+
+      <!-- trial table -->
+      <section class="panel">
+        <div class="panel-head" style="gap:14px;">
+          <div class="tabs">
+            <button class="tab active">All <span class="n">5</span></button>
+            <button class="tab">Active <span class="n">3</span></button>
+            <button class="tab">At risk <span class="n">1</span></button>
+            <button class="tab">Completed <span class="n">1</span></button>
+          </div>
+          <div class="search mini"><svg class="ic sm"><use href="#i-search"/></svg><input placeholder="Filter…"></div>
+        </div>
+        <table>
+          <thead><tr><th>Trial</th><th>Phase</th><th>Sites</th><th>Enrollment</th><th>Risk</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="tname">ONCO-P3-DEL<small>Oncology</small></td>
+              <td><span class="phase">Phase 3</span></td>
+              <td class="mono">7</td>
+              <td><div class="minibar"><div class="mtrack"><div class="mfill" style="width:93%;background:var(--critical)"></div></div><span class="mono" style="font-size:12px">186/200</span></div></td>
+              <td><span class="risk high"><span class="rd"></span>High</span></td>
+              <td><span class="status"><span class="sd"></span>Active</span></td>
+            </tr>
+            <tr>
+              <td class="tname">CARD-P2-MUM<small>Cardiology</small></td>
+              <td><span class="phase">Phase 2</span></td>
+              <td class="mono">4</td>
+              <td><div class="minibar"><div class="mtrack"><div class="mfill" style="width:70%;background:var(--keppel)"></div></div><span class="mono" style="font-size:12px">84/120</span></div></td>
+              <td><span class="risk mod"><span class="rd"></span>Moderate</span></td>
+              <td><span class="status"><span class="sd"></span>Active</span></td>
+            </tr>
+            <tr>
+              <td class="tname">NEUR-P2-BLR<small>Neurology</small></td>
+              <td><span class="phase">Phase 2</span></td>
+              <td class="mono">5</td>
+              <td><div class="minibar"><div class="mtrack"><div class="mfill" style="width:50%;background:var(--caution)"></div></div><span class="mono" style="font-size:12px">45/90</span></div></td>
+              <td><span class="risk low"><span class="rd"></span>Low</span></td>
+              <td><span class="status"><span class="sd"></span>Active</span></td>
+            </tr>
+            <tr>
+              <td class="tname">IMMU-P1-HYD<small>Immunology</small></td>
+              <td><span class="phase">Phase 1</span></td>
+              <td class="mono">2</td>
+              <td><div class="minibar"><div class="mtrack"><div class="mfill" style="width:73%;background:var(--keppel)"></div></div><span class="mono" style="font-size:12px">22/30</span></div></td>
+              <td><span class="risk low"><span class="rd"></span>Low</span></td>
+              <td><span class="status recruit"><span class="sd"></span>Recruiting</span></td>
+            </tr>
+            <tr>
+              <td class="tname">ONCO-P2-CHN<small>Oncology</small></td>
+              <td><span class="phase">Phase 2</span></td>
+              <td class="mono">3</td>
+              <td><div class="minibar"><div class="mtrack"><div class="mfill" style="width:100%;background:var(--muted-2)"></div></div><span class="mono" style="font-size:12px">60/60</span></div></td>
+              <td><span class="risk low"><span class="rd"></span>Low</span></td>
+              <td><span class="status done"><span class="sd"></span>Completed</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- right column -->
+      <div>
+        <section class="panel" style="margin-bottom:18px;">
+          <div class="panel-head"><h2><svg class="ic"><use href="#i-clock"/></svg> Upcoming deadlines</h2></div>
+          <div class="dl">
+            <div class="bar crit"></div>
+            <div class="dl-body"><div class="ti">SAE report — P-3042</div><div class="mt">ONCO-P3-DEL · DCGI submission</div></div>
+            <div class="dl-time"><div class="rem crit mono">4h 12m</div><div class="abs mono">11:12 today</div></div>
+          </div>
+          <div class="dl">
+            <div class="bar caut"></div>
+            <div class="dl-body"><div class="ti">SUSAR notification</div><div class="mt">Medical monitor + DCGI</div></div>
+            <div class="dl-time"><div class="rem caut mono">23h</div><div class="abs mono">23 Jun</div></div>
+          </div>
+          <div class="dl">
+            <div class="bar calm"></div>
+            <div class="dl-body"><div class="ti">Protocol amendment</div><div class="mt">CARD-P2-MUM</div></div>
+            <div class="dl-time"><div class="rem calm mono">2 days</div><div class="abs mono">24 Jun</div></div>
+          </div>
+          <div class="dl">
+            <div class="bar calm"></div>
+            <div class="dl-body"><div class="ti">Monitoring visit report</div><div class="mt">NEUR-P2-BLR · Site 2</div></div>
+            <div class="dl-time"><div class="rem calm mono">4 days</div><div class="abs mono">26 Jun</div></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2><svg class="ic"><use href="#i-act"/></svg> Recent activity</h2></div>
+          <div class="feed">
+            <div class="fitem alert">
+              <div class="fic"><svg class="ic sm"><use href="#i-warn"/></svg></div>
+              <div><div class="fx"><b>Automated flag</b> — Grade 3 AE for P-3042, Site 3</div><div class="ft mono">8 min ago</div></div>
+            </div>
+            <div class="fitem online">
+              <div class="fic"><svg class="ic sm"><use href="#i-dot"/></svg></div>
+              <div><div class="fx"><b>Dr. Rajan</b> came online — Site 3, Mumbai</div><div class="ft mono">1 hr ago</div></div>
+            </div>
+            <div class="fitem">
+              <div class="fic"><svg class="ic sm"><use href="#i-tup"/></svg></div>
+              <div><div class="fx">Enrollment updated — CARD-P2-MUM <span class="mono">84/120</span></div><div class="ft mono">1 hr ago</div></div>
+            </div>
+            <div class="fitem">
+              <div class="fic"><svg class="ic sm"><use href="#i-check"/></svg></div>
+              <div><div class="fx">Monitoring report filed — NEUR-P2-BLR</div><div class="ft mono">3 hrs ago</div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="foot-note">TrialOS · Screen 1 of 7 · Clinical Precision visual system — Space Grotesk + JetBrains Mono · Keppel/Midnight-Green palette · Lucide icons</div>
+
+  </main>
+</div>
+
+</body>
+</html>

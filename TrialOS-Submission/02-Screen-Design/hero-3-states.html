@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrialOS · SAE Report — Screen States</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pg-ink:#141a1c;--pg-soft:#43514f;--pg-muted:#6b7b7a;--pg-line:#e4ebea;--pg-bg:#eef2f1;--maxw:1080px;
+    --ink:#0c1f1e;--soft:#3a4f4d;--muted:#647775;--faint:#8a9a98;--line:#e2eae9;--card:#fff;--bg:#f5f8f8;--field:#eef3f2;
+    --acc:#013A40;--keppel:#5AA698;--keppel-soft:#e7f2ef;--acc-soft:#e7f2ef;
+    --caut:#b67912;--caut-soft:#fbf1de;--alert:#bb3326;--alert-soft:#fbeae8;--alert-line:#f0c4bd;
+    --success:#2f7155;--success-soft:#e6f1ec;
+    --lock-bg:#f0f3f2;--lock-border:#e0e7e6;
+    --shadow:0 1px 2px rgba(1,35,38,.05),0 6px 22px rgba(1,35,38,.05);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--pg-bg);color:var(--pg-ink);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
+  .mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;}
+  svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  svg.ic.sm{width:13px;height:13px;}
+
+  header.pg{padding:54px 0 20px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--pg-muted);font-weight:600;}
+  header.pg h1{font-size:clamp(28px,4vw,38px);letter-spacing:-.02em;margin:12px 0 10px;font-weight:700;}
+  header.pg p{max-width:76ch;color:var(--pg-soft);font-size:15.5px;margin:0;}
+  .legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px;background:#fff;border:1px solid var(--pg-line);border-radius:11px;padding:14px 18px;font-size:13px;}
+  .legend .lg{display:flex;align-items:center;gap:8px;color:var(--pg-soft);}
+  .legend .sw{width:26px;height:18px;border-radius:5px;flex:none;}
+  .legend .sw.lock{background:var(--lock-bg);border:1px solid var(--lock-border);}
+  .legend .sw.edit{background:#fff;border:1px solid var(--line);}
+
+  .state-sec{padding:28px 0 6px;}
+  .state-tag{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;padding:5px 13px;border-radius:100px;margin-bottom:14px;}
+  .state-tag .d{width:8px;height:8px;border-radius:50%;}
+  .state-tag.empty{background:#eef3f2;color:var(--soft);} .state-tag.empty .d{background:var(--faint);}
+  .state-tag.error{background:var(--alert-soft);color:var(--alert);} .state-tag.error .d{background:var(--alert);}
+  .state-tag.filled{background:var(--keppel-soft);color:#2c7a6b;} .state-tag.filled .d{background:var(--keppel);}
+  .state-note{font-size:13.5px;color:var(--pg-soft);margin:0 0 16px;max-width:80ch;}
+
+  /* browser chrome */
+  .win{border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(20,26,28,.13);border:1px solid rgba(0,0,0,.08);margin-bottom:8px;}
+  .win-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#e9edec;border-bottom:1px solid rgba(0,0,0,.06);}
+  .win-bar .dot{width:11px;height:11px;border-radius:50%;}
+  .win-url{margin-left:12px;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:#7a8a88;background:#fff;border-radius:6px;padding:4px 12px;flex:1;max-width:360px;}
+
+  .screen{background:var(--bg);padding:20px 24px 22px;color:var(--ink);}
+  .s-strip{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px;}
+  .s-strip .back{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;}
+  .s-strip .ttl{font-weight:700;font-size:15px;}
+  .s-strip .ttl small{color:var(--muted);font-weight:500;}
+  .s-strip .right{margin-left:auto;font-size:12px;color:var(--muted);}
+
+  /* step indicator */
+  .steps{display:flex;align-items:center;margin-bottom:22px;}
+  .step{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:500;}
+  .step .sc{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;font-family:"JetBrains Mono",monospace;background:var(--field);color:var(--muted);border:1px solid var(--line);}
+  .step.done .sc{background:var(--keppel);color:#fff;border-color:var(--keppel);}
+  .step.done{color:var(--soft);}
+  .step.cur .sc{background:var(--acc);color:#fff;border-color:var(--acc);}
+  .step.cur{color:var(--ink);font-weight:600;}
+  .step-line{flex:1;height:1.5px;background:var(--line);margin:0 10px;min-width:14px;}
+  .step-line.done{background:var(--keppel);}
+
+  .step-h{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0 0 3px;}
+  .step-hs{font-size:13px;color:var(--muted);margin:0 0 18px;}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;}
+  .fs-lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 12px;display:flex;align-items:center;gap:7px;}
+
+  .f{margin-bottom:15px;}
+  .f .fl{font-size:12.5px;font-weight:600;color:var(--soft);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .f .req{color:var(--alert);}
+  .inp{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px;font-size:13.5px;color:var(--ink);display:flex;align-items:center;gap:8px;}
+  .inp.sel{justify-content:space-between;}
+  .inp .ph{color:var(--faint);}
+  textarea.inp{width:100%;font-family:inherit;resize:none;min-height:92px;display:block;}
+  .locked{background:var(--lock-bg);border-color:var(--lock-border);color:var(--soft);justify-content:space-between;}
+  .locked .lk{color:var(--faint);}
+  .lock-hint{font-size:11px;color:var(--faint);margin-top:5px;display:flex;align-items:center;gap:5px;}
+
+  /* validation */
+  .f.err .fl{color:var(--alert);}
+  .f.err .inp,.f.err textarea.inp{border-color:var(--alert);background:var(--alert-soft);}
+  .errmsg{display:flex;align-items:center;gap:6px;color:var(--alert);font-size:12px;font-weight:500;margin-top:6px;}
+  .f.valid textarea.inp{border-color:#bfe0d4;}
+  .valid-note{display:flex;align-items:center;gap:6px;color:var(--success);font-size:12px;font-weight:500;margin-top:6px;}
+  .banner-err{display:flex;align-items:center;gap:9px;background:var(--alert-soft);border:1px solid var(--alert-line);color:var(--alert);border-radius:9px;padding:11px 14px;font-size:13px;font-weight:500;margin-bottom:16px;}
+
+  .foot{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:13.5px;font-weight:600;border-radius:9px;padding:11px 18px;border:1px solid transparent;cursor:pointer;}
+  .btn.primary{background:var(--acc);color:#fff;} .btn.primary:hover{background:#012e33;}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--soft);}
+  .foot .sp{margin-left:auto;font-size:12px;color:var(--muted);}
+
+  footer{padding:34px 0 70px;}
+  footer .note{background:#fff;border:1px solid var(--pg-line);border-left:3px solid var(--keppel);border-radius:10px;padding:15px 18px;font-size:13.5px;color:var(--pg-soft);max-width:82ch;}
+
+  @media (max-width:760px){.cols{grid-template-columns:1fr;} .step .lbl{display:none;}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+</defs></svg>
+
+<header class="pg"><div class="wrap">
+  <div class="eyebrow">Screen states · Part 3</div>
+  <h1>SAE Report — Clinical Assessment</h1>
+  <p>The report screen is where the empty, error, and filled states matter most. The system fills in what it already knows and locks it. It asks the PI only for real clinical judgment, which they can edit. Below is the same step — Clinical Assessment — shown in all three states, in the Clinical Precision design.</p>
+  <div class="legend">
+    <div class="lg"><span class="sw lock"></span> <b>Locked</b> — filled in from the trial record</div>
+    <div class="lg"><span class="sw edit"></span> <b>Editable</b> — needs the PI to type it in</div>
+    <div class="lg"><svg class="ic sm" style="color:var(--alert)"><use href="#i-alert"/></svg> Checks run when you press <b>Next</b>, not when you leave a field</div>
+  </div>
+</div></header>
+
+<!-- ============ EMPTY ============ -->
+<div class="wrap">
+  <div class="state-sec">
+    <span class="state-tag empty"><span class="d"></span>Empty state</span>
+    <p class="state-note">This is how the screen looks when it first opens. Everything the system knows is filled in and locked. The clinical narrative box is empty, with hint text to guide the PI. The PI can move on once they write their assessment.</p>
+    <div class="win">
+      <div class="win-bar"><span class="dot" style="background:#f2685f"></span><span class="dot" style="background:#f5bf4f"></span><span class="dot" style="background:#62c554"></span><span class="win-url">trialos.app / report / P-3042 / step-3</span></div>
+      <div class="screen">
+        <div class="s-strip"><span class="back"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Case</span><span class="ttl">SAE Report <small>· ONCO-P3-DEL · P-3042</small></span><span class="right mono">Draft saved 06:51</span></div>
+        <div class="steps">
+          <div class="step done"><span class="sc"><svg class="ic sm"><use href="#i-check"/></svg></span><span class="lbl">Event</span></div><div class="step-line done"></div>
+          <div class="step done"><span class="sc"><svg class="ic sm"><use href="#i-check"/></svg></span><span class="lbl">Patient</span></div><div class="step-line done"></div>
+          <div class="step cur"><span class="sc">3</span><span class="lbl">Clinical assessment</span></div><div class="step-line"></div>
+          <div class="step"><span class="sc">4</span><span class="lbl">Causality</span></div><div class="step-line"></div>
+          <div class="step"><span class="sc">5</span><span class="lbl">Declaration</span></div>
+        </div>
+        <h3 class="step-h">Clinical assessment</h3>
+        <p class="step-hs">Step 3 of 5 · describe the event and its management in your own words.</p>
+        <div class="cols">
+          <div>
+            <p class="fs-lab"><svg class="ic sm"><use href="#i-lock"/></svg> Auto-filled from record</p>
+            <div class="f"><span class="fl">Event term</span><div class="inp locked">Grade 3 cardiac arrhythmia <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+            <div class="f"><span class="fl">Onset</span><div class="inp locked"><span class="mono">22 Jun 2026 · 03:10</span> <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+            <div class="f"><span class="fl">Severity grade</span><div class="inp locked">Grade 3 <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+            <div class="f"><span class="fl">Seriousness</span><div class="inp locked">Medically significant <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          </div>
+          <div>
+            <p class="fs-lab"><svg class="ic sm"><use href="#i-edit"/></svg> Your input</p>
+            <div class="f"><span class="fl">Clinical narrative <span class="req">*</span></span><textarea class="inp" placeholder="Describe the event, its clinical course, and the management taken…"></textarea><div class="lock-hint">Required before continuing.</div></div>
+            <div class="f"><span class="fl">Action taken with IP</span><div class="inp sel"><span class="ph">Select an action…</span><svg class="ic sm"><use href="#i-chev-d"/></svg></div></div>
+            <div class="f"><span class="fl">Outcome</span><div class="inp sel"><span class="ph">Select an outcome…</span><svg class="ic sm"><use href="#i-chev-d"/></svg></div></div>
+          </div>
+        </div>
+        <div class="foot"><button class="btn ghost"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Back</button><button class="btn primary">Next <svg class="ic sm"><use href="#i-arrow-r"/></svg></button><span class="sp">2 of 5 steps complete</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ERROR ============ -->
+<div class="wrap">
+  <div class="state-sec">
+    <span class="state-tag error"><span class="d"></span>Error state</span>
+    <p class="state-note">The PI pressed <b>Next</b> but left the required narrative empty. The check runs when they press the button, not when they leave a field. So the message shows up right when it matters. It is clear and helpful, not a vague telling-off.</p>
+    <div class="win">
+      <div class="win-bar"><span class="dot" style="background:#f2685f"></span><span class="dot" style="background:#f5bf4f"></span><span class="dot" style="background:#62c554"></span><span class="win-url">trialos.app / report / P-3042 / step-3</span></div>
+      <div class="screen">
+        <div class="s-strip"><span class="back"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Case</span><span class="ttl">SAE Report <small>· ONCO-P3-DEL · P-3042</small></span><span class="right mono">Draft saved 06:51</span></div>
+        <div class="steps">
+          <div class="step done"><span class="sc"><svg class="ic sm"><use href="#i-check"/></svg></span><span class="lbl">Event</span></div><div class="step-line done"></div>
+          <div class="step done"><span class="sc"><svg class="ic sm"><use href="#i-check"/></svg></span><span class="lbl">Patient</span></div><div class="step-line done"></div>
+          <div class="step cur"><span class="sc">3</span><span class="lbl">Clinical assessment</span></div><div class="step-line"></div>
+          <div class="step"><span class="sc">4</span><span class="lbl">Causality</span></div><div class="step-line"></div>
+          <div class="step"><span class="sc">5</span><span class="lbl">Declaration</span></div>
+        </div>
+        <h3 class="step-h">Clinical assessment</h3>
+        <p class="step-hs">Step 3 of 5 · describe the event and its management in your own words.</p>
+        <div class="banner-err"><svg class="ic sm"><use href="#i-alert"/></svg> One field needs your attention before continuing.</div>
+        <div class="cols">
+          <div>
+            <p class="fs-lab"><svg class="ic sm"><use href="#i-lock"/></svg> Auto-filled from record</p>
+            <div class="f"><span class="fl">Event term</span><div class="inp locked">Grade 3 cardiac arrhythmia <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+            <div class="f"><span class="fl">Onset</span><div class="inp locked"><span class="mono">22 Jun 2026 · 03:10</span> <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+            <div class="f"><span class="fl">Severity grade</span><div class="inp locked">Grade 3 <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+            <div class="f"><span class="fl">Seriousness</span><div class="inp locked">Medically significant <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          </div>
+          <div>
+            <p class="fs-lab"><svg class="ic sm"><use href="#i-edit"/></svg> Your input</p>
+            <div class="f err"><span class="fl">Clinical narrative <span class="req">*</span></span><textarea class="inp" placeholder="Describe the event, its clinical course, and the management taken…"></textarea><div class="errmsg"><svg class="ic sm"><use href="#i-alert"/></svg> A clinical narrative is required before continuing.</div></div>
+            <div class="f"><span class="fl">Action taken with IP</span><div class="inp sel"><span class="ph">Select an action…</span><svg class="ic sm"><use href="#i-chev-d"/></svg></div></div>
+            <div class="f"><span class="fl">Outcome</span><div class="inp sel"><span class="ph">Select an outcome…</span><svg class="ic sm"><use href="#i-chev-d"/></svg></div></div>
+          </div>
+        </div>
+        <div class="foot"><button class="btn ghost"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Back</button><button class="btn primary">Next <svg class="ic sm"><use href="#i-arrow-r"/></svg></button><span class="sp">2 of 5 steps complete</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FILLED ============ -->
+<div class="wrap">
+  <div class="state-sec">
+    <span class="state-tag filled"><span class="d"></span>Filled / active state</span>
+    <p class="state-note">The narrative is written and both dropdowns are set. The field now reads as valid, and <b>Next</b> is fully active. The step is ready to move on to Causality and Declaration.</p>
+    <div class="win">
+      <div class="win-bar"><span class="dot" style="background:#f2685f"></span><span class="dot" style="background:#f5bf4f"></span><span class="dot" style="background:#62c554"></span><span class="win-url">trialos.app / report / P-3042 / step-3</span></div>
+      <div class="screen">
+        <div class="s-strip"><span class="back"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Case</span><span class="ttl">SAE Report <small>· ONCO-P3-DEL · P-3042</small></span><span class="right mono">Draft saved 06:53</span></div>
+        <div class="steps">
+          <div class="step done"><span class="sc"><svg class="ic sm"><use href="#i-check"/></svg></span><span class="lbl">Event</span></div><div class="step-line done"></div>
+          <div class="step done"><span class="sc"><svg class="ic sm"><use href="#i-check"/></svg></span><span class="lbl">Patient</span></div><div class="step-line done"></div>
+          <div class="step cur"><span class="sc">3</span><span class="lbl">Clinical assessment</span></div><div class="step-line"></div>
+          <div class="step"><span class="sc">4</span><span class="lbl">Causality</span></div><div class="step-line"></div>
+          <div class="step"><span class="sc">5</span><span class="lbl">Declaration</span></div>
+        </div>
+        <h3 class="step-h">Clinical assessment</h3>
+        <p class="step-hs">Step 3 of 5 · describe the event and its management in your own words.</p>
+        <div class="cols">
+          <div>
+            <p class="fs-lab"><svg class="ic sm"><use href="#i-lock"/></svg> Auto-filled from record</p>
+            <div class="f"><span class="fl">Event term</span><div class="inp locked">Grade 3 cardiac arrhythmia <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+            <div class="f"><span class="fl">Onset</span><div class="inp locked"><span class="mono">22 Jun 2026 · 03:10</span> <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+            <div class="f"><span class="fl">Severity grade</span><div class="inp locked">Grade 3 <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+            <div class="f"><span class="fl">Seriousness</span><div class="inp locked">Medically significant <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          </div>
+          <div>
+            <p class="fs-lab"><svg class="ic sm"><use href="#i-edit"/></svg> Your input</p>
+            <div class="f valid"><span class="fl">Clinical narrative <span class="req">*</span></span><textarea class="inp">Participant developed Grade 3 cardiac arrhythmia ~72h post-dose. ECG confirmed QTc 488 ms, trending upward from baseline. IP dosing interrupted; participant placed under continuous cardiac monitoring. No alternative cause identified on review.</textarea><div class="valid-note"><svg class="ic sm"><use href="#i-check"/></svg> Narrative recorded.</div></div>
+            <div class="f"><span class="fl">Action taken with IP</span><div class="inp sel"><span>Dose interrupted</span><svg class="ic sm"><use href="#i-chev-d"/></svg></div></div>
+            <div class="f"><span class="fl">Outcome</span><div class="inp sel"><span>Recovering / resolving</span><svg class="ic sm"><use href="#i-chev-d"/></svg></div></div>
+          </div>
+        </div>
+        <div class="foot"><button class="btn ghost"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Back</button><button class="btn primary">Next <svg class="ic sm"><use href="#i-arrow-r"/></svg></button><span class="sp">Ready to continue</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><div class="wrap">
+  <div class="note"><b>Coverage:</b> this screen shows the three required states on one key screen. The same pattern — locked vs editable, checks on Next, and clear inline guidance — is used on the other screens with states too: the Site Enrollment Pause (needs a reason and a confirmation) and the SUSAR screen (needs a choice). Those, plus the rest of the workflow screens and the clickable prototype, make up the rest of Part 3.</div>
+</div></footer>
+
+</body>
+</html>

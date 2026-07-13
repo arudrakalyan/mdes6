@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrialOS · Interactive Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0c1f1e;--soft:#3a4f4d;--muted:#647775;--faint:#8a9a98;--line:#e2eae9;--card:#fff;--bg:#f5f8f8;--field:#eef3f2;
+    --acc:#013A40;--keppel:#5AA698;--keppel-soft:#e7f2ef;--acc-soft:#e7f2ef;--info:#2f6d8a;--info-soft:#e5eff4;
+    --caut:#b67912;--caut-soft:#fbf1de;--alert:#bb3326;--alert-soft:#fbeae8;--alert-line:#f0c4bd;--success:#2f7155;--success-soft:#e6f1ec;
+    --sidebar:#012326;--sidebar-fg:#bcd2ce;--sidebar-dim:#6f8b87;--sidebar-active:#013A40;
+    --shadow:0 1px 2px rgba(1,35,38,.05),0 6px 22px rgba(1,35,38,.05);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#dfe6e5;color:#141a1c;font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;}
+  svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  svg.ic.sm{width:14px;height:14px;}
+  .hot{cursor:pointer;}
+
+  /* app frame */
+  .proto{display:grid;grid-template-columns:212px 1fr;min-height:100vh;background:var(--bg);}
+  .sidebar{background:var(--sidebar);color:var(--sidebar-fg);display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh;}
+  .brand{display:flex;align-items:center;gap:9px;padding:6px 8px 20px;}
+  .brand .logo{width:28px;height:28px;border-radius:7px;background:var(--keppel);display:grid;place-items:center;color:#012326;}
+  .brand b{color:#fff;font-size:16px;font-weight:700;}
+  .nav-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--sidebar-dim);padding:12px 10px 6px;}
+  .nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;color:var(--sidebar-fg);text-decoration:none;font-size:13px;font-weight:500;margin-bottom:1px;cursor:pointer;}
+  .nav a .ic{color:var(--keppel);}
+  .nav a.active{background:var(--sidebar-active);color:#fff;}
+  .side-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;display:flex;align-items:center;gap:9px;padding-left:8px;}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--keppel);color:#012326;display:grid;place-items:center;font-weight:700;font-size:12px;}
+  .side-foot .nm{color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;}
+  .side-foot .rl{color:var(--sidebar-dim);font-size:11px;}
+  .stage{min-width:0;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* buttons + atoms */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;font-weight:600;border-radius:9px;padding:12px 18px;border:1px solid transparent;cursor:pointer;}
+  .btn.primary{background:var(--acc);color:#fff;} .btn.primary:hover{background:#012e33;}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--soft);}
+  .btn.danger{background:var(--alert);color:#fff;} .btn.danger:hover{filter:brightness(.95);}
+  .btn.disabled{background:#e7edec;color:var(--faint);cursor:not-allowed;border-color:var(--line);}
+  .risk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:100px;}
+  .risk .d{width:6px;height:6px;border-radius:50%;}
+  .risk.high{background:var(--alert-soft);color:var(--alert);} .risk.high .d{background:var(--alert);}
+  .risk.mod{background:var(--caut-soft);color:var(--caut);} .risk.mod .d{background:var(--caut);}
+  .risk.low{background:var(--keppel-soft);color:#2c7a6b;} .risk.low .d{background:var(--keppel);}
+  .metchip{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:100px;display:inline-flex;align-items:center;gap:6px;}
+  .metchip .d{width:7px;height:7px;border-radius:50%;}
+  .metchip.met{background:var(--alert-soft);color:var(--alert);} .metchip.met .d{background:var(--alert);}
+  .metchip.susp{background:var(--caut-soft);color:var(--caut);} .metchip.susp .d{background:var(--caut);}
+
+  .main{padding:20px 24px 26px;min-width:0;}
+  .phead{display:flex;align-items:center;gap:14px;padding:15px 24px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap;}
+  .phead .back{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;}
+  .phead .pid{font-weight:700;font-size:17px;}
+  .phead .pmeta{color:var(--muted);font-size:12.5px;}
+  .phead .right{margin-left:auto;display:flex;gap:10px;align-items:center;}
+  .h1{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:0 0 3px;}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);}
+
+  /* dashboard */
+  .tray{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;}
+  .tray-h{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px;}
+  .tray-h .ic{color:var(--alert);}
+  .cpill{background:var(--alert-soft);color:var(--alert);border:1px solid var(--alert-line);font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:100px;}
+  .alert-row{display:flex;align-items:center;gap:13px;padding:13px 16px;}
+  .sev{width:4px;align-self:stretch;border-radius:100px;background:var(--alert);}
+  .alert-ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--alert-soft);color:var(--alert);flex:none;}
+  .alert-b{flex:1;min-width:0;} .alert-b .t{font-weight:600;font-size:13.5px;} .alert-b .m{color:var(--muted);font-size:12.5px;margin-top:2px;}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 15px;box-shadow:var(--shadow);}
+  .stat .l{font-size:12px;color:var(--muted);font-weight:500;} .stat .v{font-size:24px;font-weight:700;margin-top:5px;letter-spacing:-.02em;}
+  .stat.warn .v{color:var(--alert);}
+  .panel-h{padding:13px 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;}
+  table{width:100%;border-collapse:collapse;}
+  thead th{text-align:left;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:9px 16px;border-bottom:1px solid var(--line);}
+  tbody td{padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;} tbody tr:last-child td{border-bottom:0;}
+  tbody tr.hot:hover{background:var(--field);}
+  .split{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:start;}
+  .paused-tag{font-size:10.5px;font-weight:600;color:var(--caut);background:var(--caut-soft);border:1px solid #e6cf9e;border-radius:100px;padding:2px 8px;}
+
+  /* case view */
+  .content{display:grid;grid-template-columns:230px 1fr;gap:20px;padding:20px 24px;}
+  .rail-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:15px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .rail-card h4{margin:0 0 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .vt{position:relative;padding-left:20px;}
+  .vt::before{content:"";position:absolute;left:5px;top:4px;bottom:10px;width:2px;background:var(--line);}
+  .vt .v{position:relative;padding:0 0 13px;font-size:13px;}
+  .vt .v:last-child{padding-bottom:0;}
+  .vt .v::before{content:"";position:absolute;left:-20px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid #fff;}
+  .vt .v.ok::before{background:var(--keppel);} .vt .v.caut::before{background:var(--caut);} .vt .v.crit::before{background:var(--alert);}
+  .vt .v .vn{font-weight:600;} .vt .v.crit .vn{color:var(--alert);} .vt .v .vd{color:var(--muted);font-size:11.5px;}
+  .comp{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:5px 0;}
+  .comp .tk{width:17px;height:17px;border-radius:5px;background:var(--keppel-soft);color:var(--keppel);display:grid;place-items:center;flex:none;}
+  .comp.warn .tk{background:var(--caut-soft);color:var(--caut);}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;}
+  .tab{font:inherit;font-size:13.5px;font-weight:500;color:var(--muted);background:none;border:0;padding:9px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+  .tab.active{color:var(--ink);font-weight:600;border-bottom-color:var(--acc);}
+  .bcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .bcard h3{margin:0 0 3px;font-size:14.5px;font-weight:600;} .bcard .s{font-size:12px;color:var(--muted);margin:0 0 14px;}
+  .seq{display:flex;align-items:stretch;}
+  .seq .node{flex:1;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 12px;text-align:center;}
+  .seq .node.crit{background:var(--alert-soft);border-color:var(--alert-line);}
+  .seq .node .nl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;} .seq .node.crit .nl{color:var(--alert);}
+  .seq .node .nv{font-size:13px;font-weight:600;margin-top:3px;} .seq .node.crit .nv{color:var(--alert);}
+  .seq .ar{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px;color:var(--muted);}
+  .seq .ar .t{font-size:9.5px;font-family:"JetBrains Mono",monospace;}
+  /* Heart-rate trend chart */
+  .hrc{width:100%;height:auto;display:block;overflow:visible;font-family:"JetBrains Mono",monospace;}
+  .hrc .band{fill:#eef4f2;}
+  .hrc .grid{stroke:var(--line);stroke-width:1;}
+  .hrc .lim{stroke:#c2d8d2;stroke-width:1;stroke-dasharray:4 4;}
+  .hrc .yl{font-size:9.5px;fill:var(--faint);}
+  .hrc .xl{font-size:10px;fill:var(--muted);}
+  .hrc .xl.crit{fill:var(--alert);font-weight:600;}
+  .hrc .ln{fill:none;stroke:#2f8072;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .hrc .ln.crit{stroke:var(--alert);}
+  .hrc .dot{fill:#fff;stroke:#2f8072;stroke-width:2;}
+  .hrc .dot.crit{fill:var(--alert);stroke:#fff;stroke-width:2;}
+  .hrc .halo{fill:none;stroke:#2f8072;stroke-width:6;opacity:0;transition:opacity .12s;}
+  .hrc .halo.crit{stroke:var(--alert);}
+  .hrc .val{font-size:11px;font-weight:600;fill:var(--alert);}
+  .hrc .hit{fill:transparent;cursor:pointer;}
+  .hrc .tip{opacity:0;transition:opacity .12s;pointer-events:none;}
+  .hrc .pt:hover .tip,.hrc .pt:focus-visible .tip{opacity:1;}
+  .hrc .pt:hover .halo,.hrc .pt:focus-visible .halo{opacity:.22;}
+  .hrc .pt:focus{outline:none;}
+  .hrc .tipbg{fill:var(--ink);}
+  .hrc .tipv{fill:#fff;font-size:11px;font-weight:600;}
+  .hrc .tipd{fill:#9db2af;font-size:9.5px;}
+  .hrkey{display:flex;flex-wrap:wrap;gap:16px;font-size:11px;color:var(--muted);margin-top:10px;}
+  .hrkey span{display:inline-flex;align-items:center;gap:6px;}
+  .hrkey .sw-band{width:14px;height:9px;border-radius:2px;background:#eef4f2;border:1px solid #c2d8d2;flex:none;}
+  .hrkey .sw-crit{width:14px;height:2px;border-radius:2px;background:var(--alert);flex:none;}
+  .trend{display:inline-flex;align-items:center;gap:3px;font-family:"JetBrains Mono",monospace;font-weight:600;}
+  .flag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:100px;}
+  .flag .d{width:6px;height:6px;border-radius:50%;}
+  .flag.crit{background:var(--alert-soft);color:var(--alert);} .flag.crit .d{background:var(--alert);}
+  .flag.warn{background:var(--caut-soft);color:var(--caut);} .flag.warn .d{background:var(--caut);}
+  .flag.ok{background:var(--keppel-soft);color:#2c7a6b;} .flag.ok .d{background:var(--keppel);}
+  .vc{color:var(--alert);font-weight:600;} .vw{color:var(--caut);font-weight:600;}
+  .foot{display:flex;align-items:center;gap:14px;padding:16px 24px;border-top:1px solid var(--line);background:#fff;}
+  .foot .primary{margin-left:auto;}
+  .foot .txt{font-size:13px;color:var(--soft);} .foot .txt b{color:var(--ink);}
+
+  /* susar */
+  .body-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:22px;align-items:start;}
+  .colhead{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 12px;}
+  .crit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:13px;position:relative;box-shadow:var(--shadow);}
+  .crit .rule{position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:100px;}
+  .crit .ch{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .crit .cnum{width:22px;height:22px;border-radius:50%;background:var(--field);color:var(--soft);display:grid;place-items:center;font-size:12px;font-weight:600;font-family:"JetBrains Mono",monospace;flex:none;}
+  .crit .cn{font-weight:600;font-size:15px;} .crit .ch .metchip{margin-left:auto;}
+  .cdef{font-size:12px;color:var(--muted);margin:0 0 12px;}
+  .evbox{background:var(--field);border-radius:9px;padding:10px 13px;}
+  .ev{display:flex;gap:12px;align-items:center;padding:6px 0;font-size:12.5px;} .ev+.ev{border-top:1px solid #e4ebea;}
+  .ev .k{color:var(--muted);min-width:84px;font-size:11.5px;flex:none;} .ev .flag2{color:var(--alert);font-weight:600;} .ev .flag2.caut{color:var(--caut);}
+  .qtc{flex:1;} .qtc .qt{height:9px;border-radius:100px;background:#e0e8e7;position:relative;} .qtc .qf{position:absolute;left:0;top:0;height:100%;border-radius:100px;background:var(--alert);}
+  .qtc .qthr{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:70%;}
+  .qtc .qcap{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);margin-top:7px;font-family:"JetBrains Mono",monospace;}
+  .dpanel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:19px;box-shadow:var(--shadow);}
+  .dpanel .dh{font-weight:600;font-size:15px;margin:0 0 5px;}
+  .helper{font-size:12px;color:var(--soft);background:var(--keppel-soft);border:1px solid #cfe6df;border-radius:8px;padding:9px 11px;margin:0 0 14px;display:flex;gap:8px;} .helper .ic{color:var(--keppel);margin-top:1px;}
+  .opt{display:flex;gap:11px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;}
+  .opt .radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--faint);flex:none;margin-top:1px;position:relative;}
+  .opt.sel{border-color:var(--acc);background:var(--acc-soft);} .opt.sel .radio{border-color:var(--acc);} .opt.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--acc);}
+  .opt .ot{font-weight:600;font-size:13px;} .opt .od{font-size:11.5px;color:var(--muted);margin-top:1px;}
+  .field{margin:15px 0;} .field .fl{font-size:12px;font-weight:600;color:var(--soft);margin-bottom:6px;display:block;}
+  .fbox{border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:11px 13px;font-size:12.5px;color:var(--soft);line-height:1.5;}
+  .chk{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;padding:6px 0 15px;cursor:pointer;}
+  .chk .box{width:18px;height:18px;border-radius:5px;border:2px solid var(--faint);flex:none;display:grid;place-items:center;color:#fff;margin-top:1px;} .chk .box svg{opacity:0;}
+  .chk.on .box{background:var(--acc);border-color:var(--acc);} .chk.on .box svg{opacity:1;}
+
+  /* done */
+  .done-head{display:flex;align-items:center;gap:14px;background:var(--success-soft);border:1px solid #cbe3d6;border-radius:12px;padding:18px 20px;margin-bottom:18px;}
+  .done-head .dc{width:44px;height:44px;border-radius:50%;background:var(--success);color:#fff;display:grid;place-items:center;flex:none;}
+  .done-head h3{margin:0;font-size:17px;} .done-head p{margin:2px 0 0;font-size:13px;color:var(--soft);}
+  .next-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+  .ncard{background:#fff;border:1px solid var(--line);border-radius:11px;padding:16px;box-shadow:var(--shadow);}
+  .ncard .nh{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px;}
+  .nt{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;} .nt+.nt{border-top:1px solid var(--line);}
+  .nt .tk{width:20px;height:20px;border-radius:50%;background:var(--success-soft);color:var(--success);display:grid;place-items:center;flex:none;}
+  .nt .due{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--muted);} .nt .due.crit{color:var(--alert);}
+
+  /* collab */
+  .audit{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:9px 24px;background:var(--info-soft);border-bottom:1px solid var(--line);} .audit .ic{color:var(--info);}
+  .presence{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--soft);font-weight:500;} .presence .live{width:8px;height:8px;border-radius:50%;background:var(--keppel);box-shadow:0 0 0 3px var(--keppel-soft);}
+  .cr{display:grid;grid-template-columns:1fr 1fr;}
+  .cr-l{padding:18px 22px;border-right:1px solid var(--line);} .cr-r{padding:18px 22px;background:#fbfdfc;}
+  .vo{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--field);border:1px solid var(--line);padding:3px 9px;border-radius:100px;margin-bottom:14px;}
+  .rr{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;} .rr:first-of-type{border-top:0;} .rr .k{color:var(--muted);min-width:110px;font-size:11.5px;} .rr .flag2{color:var(--alert);font-weight:600;}
+  .th-h{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:0 0 14px;}
+  .ann{display:flex;gap:10px;margin-bottom:14px;} .ann .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:700;flex:none;color:#fff;}
+  .ann.mn .av{background:var(--acc);} .ann.rn .av{background:var(--info);}
+  .ann .ah{display:flex;align-items:baseline;gap:7px;margin-bottom:3px;} .ann .nm{font-weight:600;font-size:12.5px;} .ann .rl{font-size:10.5px;color:var(--muted);} .ann .ts{margin-left:auto;font-size:10px;color:var(--faint);font-family:"JetBrains Mono",monospace;}
+  .ann .tx{font-size:12.5px;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:9px;border-top-left-radius:2px;padding:9px 11px;}
+  .ann-in{display:flex;gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;} .ann-in .bx{flex:1;color:var(--faint);font-size:12.5px;} .ann-in .snd{width:30px;height:30px;border-radius:7px;background:var(--acc);color:#fff;display:grid;place-items:center;}
+
+  /* sae form */
+  .steps{display:flex;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:6px 0;}
+  .step{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:500;}
+  .step .sc{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;font-family:"JetBrains Mono",monospace;background:var(--field);color:var(--muted);border:1px solid var(--line);}
+  .step.done .sc{background:var(--keppel);color:#fff;border-color:var(--keppel);} .step.done{color:var(--soft);}
+  .step.cur .sc{background:var(--acc);color:#fff;border-color:var(--acc);} .step.cur{color:var(--ink);font-weight:600;}
+  .sline{flex:1;height:1.5px;background:var(--line);margin:0 8px;min-width:12px;} .sline.done{background:var(--keppel);}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+  .fslab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 12px;display:flex;align-items:center;gap:7px;}
+  .f{margin-bottom:14px;} .f .fl{font-size:12.5px;font-weight:600;color:var(--soft);margin-bottom:6px;display:flex;align-items:center;gap:6px;} .f .req{color:var(--alert);}
+  .inp{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px;font-size:13px;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .inp.locked{background:#f0f3f2;border-color:#e0e7e6;color:var(--soft);} .inp .lk{color:var(--faint);}
+  textarea.inp{width:100%;font-family:inherit;resize:none;min-height:88px;display:block;}
+  .vnote{display:flex;align-items:center;gap:6px;color:var(--success);font-size:12px;font-weight:500;margin-top:6px;}
+  .sumrow{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:13px;} .sumrow:first-of-type{border-top:0;} .sumrow .k{color:var(--muted);} .sumrow .v{font-weight:600;}
+  .declchk{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;margin-bottom:9px;cursor:pointer;font-size:13px;}
+  .declchk .box{width:18px;height:18px;border-radius:5px;border:2px solid var(--faint);flex:none;display:grid;place-items:center;color:#fff;margin-top:1px;} .declchk .box svg{opacity:0;}
+  .declchk.on{border-color:var(--acc);background:var(--acc-soft);} .declchk.on .box{background:var(--acc);border-color:var(--acc);} .declchk.on .box svg{opacity:1;}
+
+  /* sae — steps 1/2/4: clickable stepper, real controls, validation states */
+  .step.can{cursor:pointer;} .step.can:hover .sc{border-color:var(--acc);color:var(--acc);}
+  .step.done.can:hover .sc{background:#4a978a;color:#fff;}
+  select.inp{width:100%;font:inherit;font-size:13px;appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647775' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 11px center;background-size:14px;padding-right:34px;}
+  textarea.inp:focus,select.inp:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);}
+  .f.err .inp,.f.err select.inp,.f.err textarea.inp{border-color:var(--alert);background:var(--alert-soft);}
+  .f.err .optbox{border-color:var(--alert-line);}
+  .errnote{display:flex;align-items:center;gap:6px;color:var(--alert);font-size:12px;font-weight:600;margin-top:6px;}
+  .f:not(.err) .errnote{display:none;}
+  .f.err .vnote{display:none;}
+  .optbox{border:1px solid var(--line);border-radius:9px;padding:4px 12px;background:#fff;}
+  .optchk{display:flex;align-items:flex-start;gap:10px;padding:9px 0;font-size:12.5px;cursor:pointer;border-top:1px solid var(--line);}
+  .optchk:first-child{border-top:0;}
+  .optchk .box{width:17px;height:17px;border-radius:5px;border:2px solid var(--faint);flex:none;display:grid;place-items:center;color:#fff;margin-top:1px;} .optchk .box svg{opacity:0;}
+  .optchk.on .box{background:var(--acc);border-color:var(--acc);} .optchk.on .box svg{opacity:1;} .optchk.on{font-weight:600;}
+  .f.err .radio-opt{border-color:var(--alert-line);background:#fefaf9;}
+  .softwarn{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:9px;background:var(--caut-soft);border:1px solid #eddcb8;color:#7a5209;font-size:12px;line-height:1.45;margin-top:10px;}
+  .softwarn .ic{color:var(--caut);flex:none;margin-top:1px;}
+  .lockline{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);background:#f0f3f2;border:1px solid #e0e7e6;border-radius:8px;padding:9px 11px;margin-bottom:14px;line-height:1.45;}
+  .lockline .ic{color:var(--faint);flex:none;}
+  .sumrow .v.pend{color:var(--muted);font-weight:500;font-style:italic;}
+
+  /* pause */
+  .pwarn{display:flex;align-items:center;gap:10px;padding:12px 24px;background:var(--alert-soft);border-bottom:1px solid var(--alert-line);color:var(--alert);font-size:13px;font-weight:600;}
+  .pbody{display:grid;grid-template-columns:1fr 1fr;} .pl{padding:18px 22px;border-right:1px solid var(--line);} .pr{padding:18px 22px;background:#fbfdfc;}
+  .radio-opt{display:flex;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;cursor:pointer;} .radio-opt.sel{border-color:var(--acc);background:var(--acc-soft);}
+  .radio-opt .rd{width:17px;height:17px;border-radius:50%;border:2px solid var(--faint);flex:none;margin-top:1px;position:relative;} .radio-opt.sel .rd::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--acc);}
+  .radio-opt .ot{font-weight:600;font-size:12.5px;} .radio-opt .od{font-size:11px;color:var(--muted);}
+  .charhint{font-size:11px;margin-top:5px;display:flex;justify-content:space-between;} .charhint .ok{color:var(--success);font-weight:600;}
+  .imp{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:13px;} .imp:first-of-type{border-top:0;}
+  .imp .ii{width:30px;height:30px;border-radius:8px;background:var(--field);color:var(--muted);display:grid;place-items:center;flex:none;} .imp.crit .ii{background:var(--alert-soft);color:var(--alert);}
+  .imp .it{font-weight:600;} .imp .id{font-size:11.5px;color:var(--muted);} .imp .iv{margin-left:auto;font-weight:600;font-family:"JetBrains Mono",monospace;} .imp .iv .old{color:var(--faint);text-decoration:line-through;font-size:11px;}
+  .impl-live{font-size:11px;color:var(--success);font-weight:600;display:inline-flex;align-items:center;gap:5px;margin-bottom:12px;} .impl-live .live{width:7px;height:7px;border-radius:50%;background:var(--success);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;} .chips .c{font-size:11px;background:var(--field);border:1px solid var(--line);border-radius:100px;padding:3px 9px;}
+  .success-banner{display:flex;align-items:center;gap:14px;background:var(--success-soft);border:1px solid #cbe3d6;border-radius:12px;padding:16px 18px;margin-bottom:18px;}
+  .success-banner .sc{width:40px;height:40px;border-radius:50%;background:var(--success);color:#fff;display:grid;place-items:center;flex:none;}
+  .success-banner h3{margin:0;font-size:16px;} .success-banner p{margin:2px 0 0;font-size:12.5px;color:var(--soft);}
+  .feed .fi{display:flex;gap:11px;padding:9px 16px;font-size:12.5px;} .feed .fi .fic{width:28px;height:28px;border-radius:7px;background:var(--field);color:var(--muted);display:grid;place-items:center;flex:none;} .feed .fi.ok .fic{background:var(--keppel-soft);color:#2c7a6b;}
+  .feed .ft{color:var(--muted);font-size:11px;margin-top:1px;font-family:"JetBrains Mono",monospace;}
+
+  /* proto bar */
+  .pbar{position:fixed;left:0;right:0;bottom:0;height:52px;background:#012326;color:#cfe0dd;display:flex;align-items:center;gap:16px;padding:0 20px;z-index:100;font-size:13px;}
+  .pbar .flow{font-weight:600;color:#fff;}
+  .pbar .scr{color:var(--sidebar-dim);}
+  .pbar .dots{display:flex;gap:5px;margin-left:6px;}
+  .pbar .dots i{width:7px;height:7px;border-radius:50%;background:#2b5054;display:block;}
+  .pbar .dots i.on{background:var(--keppel);}
+  .pbar .right{margin-left:auto;display:flex;gap:8px;}
+  .pbar button{font:inherit;font-size:12.5px;font-weight:600;border-radius:7px;padding:7px 13px;border:1px solid #1e4a4e;background:transparent;color:#cfe0dd;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .pbar button:hover{background:#0a3034;}
+  .pbar button.pri{background:var(--keppel);color:#012326;border-color:var(--keppel);}
+
+  /* intro */
+  .intro{position:fixed;inset:0;background:linear-gradient(150deg,#012326,#013A40);color:#fff;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .intro .box{max-width:640px;}
+  .intro .eb{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#7fb8ad;font-weight:600;}
+  .intro h1{font-size:38px;letter-spacing:-.02em;margin:12px 0 10px;}
+  .intro p{color:#bcd6d1;font-size:15px;margin:0 0 24px;}
+  .intro .wf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+  .intro .wfc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:16px;}
+  .intro .wfc b{color:#fff;font-size:14px;} .intro .wfc div{font-size:12.5px;color:#a7c6c1;margin-top:5px;}
+  .intro .start{background:var(--keppel);color:#012326;border:0;border-radius:10px;padding:14px 24px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:9px;}
+
+  @media (max-width:900px){
+    .proto{grid-template-columns:1fr;} .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;} .nav{display:flex;flex-wrap:wrap;} .nav-label,.side-foot{display:none;}
+    .content,.body-grid,.cr,.pbody,.cols,.split,.next-grid,.stats{grid-template-columns:1fr;}
+    .intro .wf{grid-template-columns:1fr;}
+  }
+
+  /* ===== Clickable-area hotspots — marching-ants (toggleable) ===== */
+  body.hotspots{--hot:#8b3dff;}
+  @keyframes antsMove{ to{ background-position:12px 0, -12px 100%, 0 -12px, 100% 12px; } }
+  body.hotspots [data-goto],
+  body.hotspots [data-start],
+  body.hotspots [data-restart],
+  body.hotspots [data-radio],
+  body.hotspots [data-next],
+  body.hotspots [data-step-goto],
+  body.hotspots [data-opt],
+  body.hotspots [data-caus],
+  body.hotspots [data-decl]{ position:relative; cursor:pointer; }
+  body.hotspots [data-goto]::after,
+  body.hotspots [data-start]::after,
+  body.hotspots [data-restart]::after,
+  body.hotspots [data-radio]::after,
+  body.hotspots [data-next]::after,
+  body.hotspots [data-step-goto]::after,
+  body.hotspots [data-opt]::after,
+  body.hotspots [data-caus]::after,
+  body.hotspots [data-decl]::after{
+    content:"";
+    position:absolute;
+    inset:-4px;
+    border-radius:9px;
+    pointer-events:none;
+    z-index:6;
+    background-image:
+      linear-gradient(90deg,var(--hot) 50%,transparent 50%),
+      linear-gradient(90deg,var(--hot) 50%,transparent 50%),
+      linear-gradient(180deg,var(--hot) 50%,transparent 50%),
+      linear-gradient(180deg,var(--hot) 50%,transparent 50%);
+    background-repeat:repeat-x,repeat-x,repeat-y,repeat-y;
+    background-size:12px 2px,12px 2px,2px 12px,2px 12px;
+    background-position:0 0,0 100%,0 0,100% 0;
+    animation:antsMove .55s infinite linear;
+  }
+  @keyframes dotPulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .hotspot-toggle{position:fixed;right:16px;bottom:16px;z-index:150;display:inline-flex;align-items:center;gap:8px;background:#1c1230;color:#e7defc;border:1px solid #3a2a63;border-radius:100px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(20,8,45,.28);}
+  .hotspot-toggle:hover{background:#271843;}
+  .hotspot-toggle .dot{width:9px;height:9px;border-radius:50%;background:#8b3dff;animation:dotPulse 1s ease-in-out infinite;}
+  body:not(.hotspots) .hotspot-toggle .dot{background:#6b647a;animation:none;}
+</style>
+</head>
+<body class="hotspots">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.5L4.7 20.5a1 1 0 0 0 .9 1.5h12.8a1 1 0 0 0 .9-1.5L14 9.5V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M3.5 12h4l2-7 4 14 2-7h4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m5 12 7 7 7-7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1 1 0 0 1 1.5 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.5 9.5 21 3m0 0-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1L21 3Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/></symbol>
+  <symbol id="i-users2" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.4 2.6L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+</defs></svg>
+
+<!-- INTRO -->
+<div class="intro" id="intro"><div class="box">
+  <div class="eb">Interactive prototype</div>
+  <h1>TrialOS</h1>
+  <p>This is a clickable demo of two full workflows for the SUSAR scenario. First you check and classify a serious side effect. Then you report it and pause the site. Click the main buttons to move through each step.</p>
+  <div class="wf">
+    <div class="wfc"><b>Workflow 1 · Assess &amp; classify</b><div>Dashboard → Case View → SUSAR Classification → Confirmed</div></div>
+    <div class="wfc"><b>Workflow 2 · Report &amp; contain</b><div>Collaborative Review → SAE Report → Enrollment Pause → Updated Dashboard</div></div>
+  </div>
+  <button class="start" data-start>Start prototype <svg class="ic sm"><use href="#i-arrow-r"/></svg></button>
+</div></div>
+
+<div class="proto">
+  <!-- persistent sidebar -->
+  <aside class="sidebar">
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px;height:16px;stroke-width:2.4"><use href="#i-flask"/></svg></span><b>TrialOS</b></div>
+    <div class="nav-label">Operations</div>
+    <nav class="nav">
+      <a data-nav="dashboard" data-goto="v-dashboard"><svg class="ic"><use href="#i-dash"/></svg> Dashboard</a>
+      <a data-nav="participants"><svg class="ic"><use href="#i-users"/></svg> Participants</a>
+      <a data-nav="trials"><svg class="ic"><use href="#i-flask"/></svg> Trials</a>
+      <a data-nav="reports"><svg class="ic"><use href="#i-file"/></svg> Reports</a>
+    </nav>
+    <div class="side-foot"><span class="avatar">MN</span><div><div class="nm">Dr. Meera Nair</div><div class="rl">Principal Investigator</div></div></div>
+  </aside>
+
+  <div class="stage">
+
+    <!-- V1 DASHBOARD -->
+    <section class="view active" id="v-dashboard"><div class="main">
+      <h2 class="h1">Trial dashboard</h2>
+      <p class="sub">Tuesday, 22 June 2026 · 3 active trials · 7 sites</p>
+      <div class="tray">
+        <div class="tray-h"><svg class="ic"><use href="#i-alert"/></svg> Safety &amp; compliance alerts <span class="cpill">1 critical</span></div>
+        <div class="alert-row hot" data-goto="v-case">
+          <div class="sev"></div>
+          <div class="alert-ic"><svg class="ic"><use href="#i-heart"/></svg></div>
+          <div class="alert-b"><div class="t">Grade 3 cardiac arrhythmia — P-3042, Site 3</div><div class="m">ONCO-P3-DEL · 72h post-dose · not in Investigator's Brochure</div></div>
+          <button class="btn primary" data-goto="v-case">Review case <svg class="ic sm"><use href="#i-arrow-r"/></svg></button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="l">Active trials</div><div class="v">3</div></div>
+        <div class="stat warn"><div class="l">Safety events open</div><div class="v">2</div></div>
+        <div class="stat"><div class="l">Deadlines this week</div><div class="v">5</div></div>
+        <div class="stat"><div class="l">Sites active</div><div class="v">7</div></div>
+      </div>
+      <div class="card">
+        <div class="panel-h">Trials</div>
+        <table><thead><tr><th>Trial</th><th>Phase</th><th>Enrollment</th><th>Risk</th><th>Status</th></tr></thead><tbody>
+          <tr class="hot" data-goto="v-case"><td style="font-weight:600;">ONCO-P3-DEL</td><td class="mono">P3</td><td class="mono">186/200</td><td><span class="risk high"><span class="d"></span>High</span></td><td style="font-size:12.5px;color:var(--soft);">Active</td></tr>
+          <tr><td style="font-weight:600;">CARD-P2-MUM</td><td class="mono">P2</td><td class="mono">84/120</td><td><span class="risk mod"><span class="d"></span>Moderate</span></td><td style="font-size:12.5px;color:var(--soft);">Active</td></tr>
+          <tr><td style="font-weight:600;">NEUR-P2-BLR</td><td class="mono">P2</td><td class="mono">45/90</td><td><span class="risk low"><span class="d"></span>Low</span></td><td style="font-size:12.5px;color:var(--soft);">Active</td></tr>
+        </tbody></table>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:14px;">Click the alert, the <b>Review case</b> button, or the ONCO-P3-DEL row to begin.</p>
+    </div></section>
+
+    <!-- V2 CASE VIEW -->
+    <section class="view" id="v-case">
+      <div class="phead"><span class="back" data-goto="v-dashboard"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Dashboard</span>
+        <div><span class="pid">P-3042</span> <span class="pmeta">· ONCO-P3-DEL · Site 3, Mumbai</span></div>
+        <span class="risk high"><span class="d"></span>High risk</span>
+        <div class="right"><button class="btn ghost" style="padding:8px 13px;font-size:13px;"><svg class="ic sm"><use href="#i-book"/></svg> Investigator's Brochure</button></div>
+      </div>
+      <div class="content">
+        <div>
+          <div class="rail-card"><h4>Visit timeline</h4><div class="vt">
+            <div class="v ok"><div class="vn">Screening</div><div class="vd mono">02 Feb</div></div>
+            <div class="v ok"><div class="vn">Week 6</div><div class="vd mono">16 Mar</div></div>
+            <div class="v caut"><div class="vn">Week 12</div><div class="vd mono">27 Apr</div></div>
+            <div class="v crit"><div class="vn">Week 18 · AE</div><div class="vd mono">22 Jun</div></div>
+          </div></div>
+          <div class="rail-card"><h4>Protocol compliance</h4>
+            <div class="comp"><span class="tk"><svg class="ic sm"><use href="#i-check"/></svg></span> Consent on file</div>
+            <div class="comp"><span class="tk"><svg class="ic sm"><use href="#i-check"/></svg></span> Visits 1–4 completed</div>
+            <div class="comp warn"><span class="tk"><svg class="ic sm"><use href="#i-alert"/></svg></span> AE reporting in progress</div>
+          </div>
+        </div>
+        <div>
+          <div class="tabs"><button class="tab active">Adverse event</button><button class="tab">Lab results</button><button class="tab">Clinical notes</button></div>
+          <div class="bcard"><h3>Event sequence</h3><p class="s">Temporal chain from dose to onset.</p>
+            <div class="seq">
+              <div class="node"><div class="nl">Dose</div><div class="nv mono">19 Jun · 07:00</div></div>
+              <div class="ar"><span class="t">72h</span><svg class="ic sm"><use href="#i-arrow-r"/></svg></div>
+              <div class="node crit"><div class="nl">AE onset</div><div class="nv">Arrhythmia</div></div>
+              <div class="ar"><span class="t">+0h</span><svg class="ic sm"><use href="#i-arrow-r"/></svg></div>
+              <div class="node crit"><div class="nl">Vitals</div><div class="nv mono">HR 142 · QTc 488</div></div>
+            </div>
+          </div>
+          <div class="bcard"><h3>Heart rate trend <span style="font-weight:400;color:var(--muted);font-size:12px;">· bpm</span></h3><p class="s">Stable through Week 12, then a spike 72h after dosing.</p>
+            <svg class="hrc" viewBox="0 0 470 168" role="img" aria-labelledby="hr-t hr-d">
+              <title id="hr-t">Heart rate over the study visits</title>
+              <desc id="hr-d">Screening 76 bpm, Week 6 74, Week 12 78, dosing day 82, all within the 60–100 bpm reference range. At the Week 18 adverse event, heart rate is 142 bpm — 42 bpm above the upper limit of normal.</desc>
+
+              <!-- reference range 60–100 bpm -->
+              <rect class="band" x="46" y="72" width="366" height="37.3"/>
+              <line class="lim" x1="46" y1="72" x2="412" y2="72"/>
+
+              <line class="grid" x1="46" y1="34.7" x2="412" y2="34.7"/>
+              <line class="grid" x1="46" y1="128" x2="412" y2="128"/>
+              <text class="yl" x="38" y="38" text-anchor="end">140</text>
+              <text class="yl" x="38" y="75.5" text-anchor="end">100</text>
+              <text class="yl" x="38" y="112.8" text-anchor="end">60</text>
+
+              <polyline class="ln" points="46,94.4 137.5,96.3 229,92.5 320.5,88.8"/>
+              <polyline class="ln crit" points="320.5,88.8 412,32.8"/>
+
+              <text class="val" x="412" y="20" text-anchor="middle">142</text>
+
+              <text class="xl" x="46" y="147" text-anchor="middle">Screen</text>
+              <text class="xl" x="137.5" y="147" text-anchor="middle">W6</text>
+              <text class="xl" x="229" y="147" text-anchor="middle">W12</text>
+              <text class="xl" x="320.5" y="147" text-anchor="middle">Dose</text>
+              <text class="xl crit" x="412" y="147" text-anchor="middle">W18 · AE</text>
+
+              <g class="pt" tabindex="0"><circle class="halo" cx="46" cy="94.4" r="6"/><circle class="dot" cx="46" cy="94.4" r="4"/><circle class="hit" cx="46" cy="94.4" r="18"/>
+                <g class="tip"><rect class="tipbg" x="0" y="46" width="112" height="36" rx="6"/><text class="tipv" x="11" y="61">76 bpm</text><text class="tipd" x="11" y="74">Screening · 02 Feb</text></g></g>
+              <g class="pt" tabindex="0"><circle class="halo" cx="137.5" cy="96.3" r="6"/><circle class="dot" cx="137.5" cy="96.3" r="4"/><circle class="hit" cx="137.5" cy="96.3" r="18"/>
+                <g class="tip"><rect class="tipbg" x="81.5" y="48" width="112" height="36" rx="6"/><text class="tipv" x="92.5" y="63">74 bpm</text><text class="tipd" x="92.5" y="76">Week 6 · 16 Mar</text></g></g>
+              <g class="pt" tabindex="0"><circle class="halo" cx="229" cy="92.5" r="6"/><circle class="dot" cx="229" cy="92.5" r="4"/><circle class="hit" cx="229" cy="92.5" r="18"/>
+                <g class="tip"><rect class="tipbg" x="173" y="44" width="112" height="36" rx="6"/><text class="tipv" x="184" y="59">78 bpm</text><text class="tipd" x="184" y="72">Week 12 · 27 Apr</text></g></g>
+              <g class="pt" tabindex="0"><circle class="halo" cx="320.5" cy="88.8" r="6"/><circle class="dot" cx="320.5" cy="88.8" r="4"/><circle class="hit" cx="320.5" cy="88.8" r="18"/>
+                <g class="tip"><rect class="tipbg" x="264.5" y="41" width="112" height="36" rx="6"/><text class="tipv" x="275.5" y="56">82 bpm</text><text class="tipd" x="275.5" y="69">Dose · 19 Jun</text></g></g>
+              <g class="pt" tabindex="0"><circle class="halo crit" cx="412" cy="32.8" r="7.5"/><circle class="dot crit" cx="412" cy="32.8" r="5.5"/><circle class="hit" cx="412" cy="32.8" r="18"/>
+                <g class="tip"><rect class="tipbg" x="356" y="49" width="112" height="36" rx="6"/><text class="tipv" x="367" y="64">142 bpm</text><text class="tipd" x="367" y="77">AE onset · 22 Jun</text></g></g>
+            </svg>
+            <div class="hrkey"><span><i class="sw-band"></i> Reference range 60–100</span><span><i class="sw-crit"></i> Above upper limit</span></div>
+          </div>
+          <div class="bcard"><h3>Lab correlation at event</h3><p class="s">Values at the time of the event.</p>
+            <table><thead><tr><th>Analyte</th><th>At event</th><th>Reference</th><th>Trend</th><th>Status</th></tr></thead><tbody>
+              <tr><td style="font-weight:600;">QTc interval</td><td class="mono vc">488 ms</td><td class="mono" style="color:var(--muted)">&lt; 470</td><td><span class="trend vc"><svg class="ic sm"><use href="#i-up"/></svg></span></td><td><span class="flag crit"><span class="d"></span>Critical</span></td></tr>
+              <tr><td style="font-weight:600;">Potassium</td><td class="mono vw">3.2</td><td class="mono" style="color:var(--muted)">3.5–5.1</td><td><span class="trend vw"><svg class="ic sm"><use href="#i-down"/></svg></span></td><td><span class="flag warn"><span class="d"></span>Low</span></td></tr>
+              <tr><td style="font-weight:600;">Troponin I</td><td class="mono">0.03</td><td class="mono" style="color:var(--muted)">&lt; 0.04</td><td><span style="color:var(--muted)">—</span></td><td><span class="flag ok"><span class="d"></span>Normal</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="txt"><b>Grade 3 cardiac arrhythmia</b> · reporting deadline in <span class="mono" style="color:var(--alert);font-weight:600;">4h 12m</span></span><button class="btn primary" data-goto="v-susar">Classify adverse event <svg class="ic sm"><use href="#i-arrow-r"/></svg></button></div>
+    </section>
+
+    <!-- V3 SUSAR -->
+    <section class="view" id="v-susar"><div class="main">
+      <span class="back" data-goto="v-case" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:12px;"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Case</span>
+      <h2 class="h1">SUSAR classification</h2>
+      <p class="sub">Assess the event against the three regulatory criteria, then record your decision.</p>
+      <div class="body-grid">
+        <div>
+          <p class="colhead">Regulatory criteria &amp; evidence</p>
+          <div class="crit"><div class="rule" style="background:var(--alert)"></div><div class="ch"><span class="cnum">1</span><span class="cn">Serious</span><span class="metchip met"><span class="d"></span>Met</span></div><p class="cdef">Life-threatening or medically significant.</p><div class="evbox"><div class="ev"><span class="k">Grade</span><span>Grade 3 <span class="flag2">— significant</span></span></div><div class="ev"><span class="k">Heart rate</span><span class="mono flag2">142 bpm ▲ (W18)</span></div></div></div>
+          <div class="crit"><div class="rule" style="background:var(--alert)"></div><div class="ch"><span class="cnum">2</span><span class="cn">Unexpected</span><span class="metchip met"><span class="d"></span>Met</span></div><p class="cdef">Not consistent with the Investigator's Brochure.</p><div class="evbox"><div class="ev"><span class="k">IB ref</span><span>Not listed in v4.2 <span class="flag2">— unexpected</span></span></div></div></div>
+          <div class="crit"><div class="rule" style="background:var(--caut)"></div><div class="ch"><span class="cnum">3</span><span class="cn">Causally related</span><span class="metchip susp"><span class="d"></span>Suspected</span></div><p class="cdef">Reasonable possibility the IP caused the event.</p><div class="evbox"><div class="ev"><span class="k">Temporal</span><span>72h post-dose <span class="flag2 caut">— plausible</span></span></div><div class="ev"><span class="k">QTc</span><div class="qtc"><div class="qt"><div class="qf" style="width:82%"></div><div class="qthr"></div></div><div class="qcap"><span>420</span><span class="flag2">488 ms ▲</span><span>500</span></div></div></div></div></div>
+        </div>
+        <div>
+          <p class="colhead">Your classification</p>
+          <div class="dpanel">
+            <p class="dh">Record your decision</p>
+            <div class="helper"><svg class="ic sm"><use href="#i-info"/></svg><span>Evidence indicates all three criteria are met or suspected. Nothing is pre-selected — your assessment is required.</span></div>
+            <div class="opt" data-radio><span class="radio"></span><div><div class="ot">SUSAR</div><div class="od">Serious, unexpected &amp; suspected related</div></div></div>
+            <div class="opt" data-radio><span class="radio"></span><div><div class="ot">Serious, but expected</div><div class="od">SAE — not a SUSAR</div></div></div>
+            <div class="opt" data-radio><span class="radio"></span><div><div class="ot">Non-serious AE</div></div></div>
+            <div class="opt" data-radio><span class="radio"></span><div><div class="ot">Needs further information</div></div></div>
+            <div class="field"><span class="fl">Clinical rationale</span><div class="fbox">Grade 3 arrhythmia not in IB v4.2, temporally linked to dose with QTc trending toward threshold.</div></div>
+            <label class="chk on"><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> Notify medical monitor automatically</label>
+            <button class="btn primary" style="width:100%;" data-goto="v-done">Confirm classification <svg class="ic sm"><use href="#i-arrow-r"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div></section>
+
+    <!-- V4 DONE -->
+    <section class="view" id="v-done"><div class="main">
+      <div class="done-head"><div class="dc"><svg class="ic"><use href="#i-check"/></svg></div><div><h3>Classified as SUSAR</h3><p>Recorded by Dr. Meera Nair · <span class="mono">22 Jun 2026, 06:48</span>. The reporting workflow has been set in motion.</p></div></div>
+      <div class="next-grid">
+        <div class="ncard"><div class="nh"><svg class="ic sm"><use href="#i-clock"/></svg> Deadlines set</div><div class="nt"><span class="tk"><svg class="ic sm"><use href="#i-check"/></svg></span> SAE report to DCGI <span class="due crit mono">4h 12m</span></div><div class="nt"><span class="tk"><svg class="ic sm"><use href="#i-check"/></svg></span> SUSAR notification <span class="due mono">23h</span></div></div>
+        <div class="ncard"><div class="nh"><svg class="ic sm"><use href="#i-bell"/></svg> Notifications sent</div><div class="nt"><span class="tk"><svg class="ic sm"><use href="#i-check"/></svg></span> Medical monitor <span class="due mono">now</span></div><div class="nt"><span class="tk"><svg class="ic sm"><use href="#i-check"/></svg></span> Sub-investigator <span class="due mono">now</span></div></div>
+      </div>
+      <div style="display:flex;gap:12px;"><button class="btn primary" data-goto="v-collab">Continue to team review <svg class="ic sm"><use href="#i-arrow-r"/></svg></button><button class="btn ghost" data-goto="v-dashboard">Back to dashboard</button></div>
+    </div></section>
+
+    <!-- V5 COLLAB -->
+    <section class="view" id="v-collab">
+      <div class="phead"><span class="back" data-goto="v-done"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Back</span><div><span class="pid">Collaborative review</span> <span class="pmeta">· P-3042</span></div><span class="presence"><span class="live"></span>Dr. Rajan is online</span></div>
+      <div class="audit"><svg class="ic sm"><use href="#i-shield"/></svg> All annotations are attributed and become part of the regulatory audit trail.</div>
+      <div class="cr">
+        <div class="cr-l"><span class="vo"><svg class="ic sm"><use href="#i-file"/></svg> View only</span>
+          <div class="rr"><span class="k">Participant</span><span class="mono">P-3042 · Site 3</span></div>
+          <div class="rr"><span class="k">Event</span><span>Grade 3 arrhythmia <span class="flag2">— Grade 3</span></span></div>
+          <div class="rr"><span class="k">Key vitals</span><span class="mono">HR 142 · <span class="flag2">QTc 488</span></span></div>
+          <div class="rr"><span class="k">Classification</span><span>SUSAR <span class="flag2">— confirmed</span></span></div>
+        </div>
+        <div class="cr-r"><p class="th-h">Annotation thread</p>
+          <div class="ann mn"><span class="av">MN</span><div style="flex:1"><div class="ah"><span class="nm">Dr. Meera Nair</span><span class="rl">PI</span><span class="ts">06:38</span></div><div class="tx">Rajan — any missed doses or deviations before onset?</div></div></div>
+          <div class="ann rn"><span class="av">RR</span><div style="flex:1"><div class="ah"><span class="nm">Dr. Rajan</span><span class="rl">Sub-I</span><span class="ts">06:41</span></div><div class="tx">Dosing compliant. Potassium was trending low at W12 — flagged in notes.</div></div></div>
+          <div class="ann mn"><span class="av">MN</span><div style="flex:1"><div class="ah"><span class="nm">Dr. Meera Nair</span><span class="rl">PI</span><span class="ts">06:44</span></div><div class="tx">Noted — supports the causal assessment. Proceeding to the report.</div></div></div>
+          <div class="ann-in"><span class="bx">Add an annotation…</span><span class="snd"><svg class="ic sm"><use href="#i-send"/></svg></span></div>
+        </div>
+      </div>
+      <div class="foot"><span class="txt">The session doesn't need to close to continue.</span><button class="btn primary" data-goto="v-sae1">Proceed to SAE report <svg class="ic sm"><use href="#i-arrow-r"/></svg></button></div>
+    </section>
+
+    <!-- V6a SAE STEP 1 · EVENT DETAILS -->
+    <section class="view" id="v-sae1"><div class="main">
+      <span class="back" data-goto="v-collab" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:12px;"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Review</span>
+      <h2 class="h1">SAE report</h2>
+      <p class="sub">ONCO-P3-DEL · P-3042 · auto-populated where the record already knows the answer.</p>
+      <div class="steps" data-steps="1"></div>
+      <div class="lockline"><svg class="ic sm"><use href="#i-lock"/></svg><span>Locked fields are drawn from the trial record and cannot be edited here. Correcting one means correcting the source — every change is versioned in the audit trail.</span></div>
+      <div class="cols">
+        <div>
+          <p class="fslab"><svg class="ic sm"><use href="#i-lock"/></svg> Auto-filled from record</p>
+          <div class="f"><span class="fl">Protocol</span><div class="inp locked">ONCO-P3-DEL · Phase 3 <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          <div class="f"><span class="fl">Site</span><div class="inp locked">Site 3 · Mumbai <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          <div class="f"><span class="fl">Event term <span style="font-weight:400;color:var(--faint);">· MedDRA</span></span><div class="inp locked">Grade 3 cardiac arrhythmia <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          <div class="f"><span class="fl">Onset</span><div class="inp locked"><span class="mono">22 Jun 2026 · 03:10</span> <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          <div class="f"><span class="fl">Severity <span style="font-weight:400;color:var(--faint);">· CTCAE</span></span><div class="inp locked">Grade 3 <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+        </div>
+        <div>
+          <p class="fslab"><svg class="ic sm"><use href="#i-file"/></svg> Your input</p>
+          <div class="f" data-f="serious">
+            <span class="fl">Seriousness criteria <span class="req">*</span> <span style="font-weight:400;color:var(--faint);">· select all that apply</span></span>
+            <div class="optbox">
+              <label class="optchk on" data-opt="serious" data-val="Life-threatening"><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> Life-threatening</label>
+              <label class="optchk" data-opt="serious" data-val="Hospitalisation"><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> Required or prolonged hospitalisation</label>
+              <label class="optchk" data-opt="serious" data-val="Disability"><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> Persistent or significant disability</label>
+              <label class="optchk" data-opt="serious" data-val="Death"><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> Death</label>
+              <label class="optchk" data-opt="serious" data-val="Congenital anomaly"><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> Congenital anomaly</label>
+              <label class="optchk" data-opt="serious" data-val="Other medically important"><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> Other medically important condition</label>
+            </div>
+            <div class="errnote"><svg class="ic sm"><use href="#i-alert"/></svg> Select at least one seriousness criterion.</div>
+          </div>
+          <div class="f" data-f="action">
+            <span class="fl">Action taken with investigational product <span class="req">*</span></span>
+            <select class="inp" id="f-action">
+              <option value="">— Select an action —</option>
+              <option value="Drug interrupted" selected>Drug interrupted</option>
+              <option value="Drug withdrawn">Drug withdrawn</option>
+              <option value="Dose reduced">Dose reduced</option>
+              <option value="Dose not changed">Dose not changed</option>
+              <option value="Not applicable">Not applicable</option>
+            </select>
+            <div class="errnote"><svg class="ic sm"><use href="#i-alert"/></svg> Record the action taken with the investigational product.</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot" style="margin-top:18px;padding:16px 0 0;border-top:1px solid var(--line);background:none;"><button class="btn ghost" data-goto="v-collab"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Back</button><button class="btn primary" data-next="v-sae2">Next: Patient information <svg class="ic sm"><use href="#i-arrow-r"/></svg></button></div>
+    </div></section>
+
+    <!-- V6b SAE STEP 2 · PATIENT INFORMATION -->
+    <section class="view" id="v-sae2"><div class="main">
+      <span class="back" data-goto="v-sae1" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:12px;"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Event details</span>
+      <h2 class="h1">SAE report</h2>
+      <p class="sub">Step 2 of 5 · participant data is pulled from the record; the history is yours to confirm.</p>
+      <div class="steps" data-steps="2"></div>
+      <div class="cols">
+        <div>
+          <p class="fslab"><svg class="ic sm"><use href="#i-lock"/></svg> Auto-filled from record</p>
+          <div class="f"><span class="fl">Participant</span><div class="inp locked"><span><span class="mono">P-3042</span> · Site 3</span> <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          <div class="f"><span class="fl">Age / Sex</span><div class="inp locked"><span><span class="mono">58</span> · Female</span> <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          <div class="f"><span class="fl">Enrolled</span><div class="inp locked"><span class="mono">02 Feb 2026</span> <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          <div class="f"><span class="fl">Treatment arm</span><div class="inp locked">Blinded <svg class="ic sm lk"><use href="#i-lock"/></svg></div>
+            <div class="charhint"><span style="color:var(--muted)">Masked — unblinding is a separate, logged request.</span></div></div>
+          <div class="f"><span class="fl">Last dose before event</span><div class="inp locked"><span><span class="mono">19 Jun · 07:00</span> · 72h prior</span> <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+        </div>
+        <div>
+          <p class="fslab"><svg class="ic sm"><use href="#i-file"/></svg> Your input</p>
+          <div class="f" data-f="history">
+            <span class="fl">Relevant medical history <span class="req">*</span></span>
+            <textarea class="inp" id="f-history">Hypertension (controlled, on amlodipine). No prior arrhythmia, syncope, or structural cardiac disease. No family history of sudden cardiac death. Baseline ECG at screening was normal (QTc 421 ms).</textarea>
+            <div class="vnote"><svg class="ic sm"><use href="#i-check"/></svg> History recorded.</div>
+            <div class="errnote"><svg class="ic sm"><use href="#i-alert"/></svg> Medical history is required — enter "None known" if there is nothing to report.</div>
+          </div>
+          <div class="f">
+            <span class="fl">Concomitant medications <span style="font-weight:400;color:var(--faint);">· optional</span></span>
+            <textarea class="inp" id="f-conmeds" style="min-height:70px;">Amlodipine 5 mg OD. Ondansetron 8 mg PRN (last dose 21 Jun).</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="foot" style="margin-top:18px;padding:16px 0 0;border-top:1px solid var(--line);background:none;"><button class="btn ghost" data-goto="v-sae1"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Back</button><button class="btn primary" data-next="v-sae3">Next: Clinical assessment <svg class="ic sm"><use href="#i-arrow-r"/></svg></button></div>
+    </div></section>
+
+    <!-- V6c SAE STEP 3 · CLINICAL ASSESSMENT -->
+    <section class="view" id="v-sae3"><div class="main">
+      <span class="back" data-goto="v-sae2" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:12px;"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Patient information</span>
+      <h2 class="h1">SAE report</h2>
+      <p class="sub">Step 3 of 5 · the narrative is the part only you can write.</p>
+      <div class="steps" data-steps="3"></div>
+      <div class="cols">
+        <div>
+          <p class="fslab"><svg class="ic sm"><use href="#i-lock"/></svg> Auto-filled from record</p>
+          <div class="f"><span class="fl">Vitals at onset</span><div class="inp locked"><span class="mono">HR 142 · QTc 488 ms</span> <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          <div class="f"><span class="fl">Lab flags at event</span><div class="inp locked"><span><span class="mono">K 3.2</span> · low</span> <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+          <div class="f"><span class="fl">Reported by</span><div class="inp locked">Dr. Meera Nair · PI <svg class="ic sm lk"><use href="#i-lock"/></svg></div></div>
+        </div>
+        <div>
+          <p class="fslab"><svg class="ic sm"><use href="#i-file"/></svg> Your input</p>
+          <div class="f" data-f="narrative">
+            <span class="fl">Clinical narrative <span class="req">*</span></span>
+            <textarea class="inp" id="f-narrative">Participant developed Grade 3 cardiac arrhythmia ~72h post-dose. QTc 488 ms, trending up. IP dosing interrupted; continuous cardiac monitoring initiated. Serum potassium 3.2 mmol/L — repleted. No alternative cause identified.</textarea>
+            <div class="vnote"><svg class="ic sm"><use href="#i-check"/></svg> Narrative recorded.</div>
+            <div class="errnote"><svg class="ic sm"><use href="#i-alert"/></svg> A clinical narrative is required before you can continue.</div>
+          </div>
+          <div class="f" data-f="outcome">
+            <span class="fl">Outcome <span class="req">*</span></span>
+            <select class="inp" id="f-outcome">
+              <option value="">— Select an outcome —</option>
+              <option value="Recovering / resolving" selected>Recovering / resolving</option>
+              <option value="Recovered / resolved">Recovered / resolved</option>
+              <option value="Recovered with sequelae">Recovered with sequelae</option>
+              <option value="Not recovered">Not recovered</option>
+              <option value="Fatal">Fatal</option>
+              <option value="Unknown">Unknown</option>
+            </select>
+            <div class="errnote"><svg class="ic sm"><use href="#i-alert"/></svg> Record the outcome as it stands today.</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot" style="margin-top:18px;padding:16px 0 0;border-top:1px solid var(--line);background:none;"><button class="btn ghost" data-goto="v-sae2"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Back</button><button class="btn primary" data-next="v-sae4">Next: Causality <svg class="ic sm"><use href="#i-arrow-r"/></svg></button></div>
+    </div></section>
+
+    <!-- V6d SAE STEP 4 · CAUSALITY -->
+    <section class="view" id="v-sae4"><div class="main">
+      <span class="back" data-goto="v-sae3" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:12px;"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Clinical assessment</span>
+      <h2 class="h1">SAE report</h2>
+      <p class="sub">Step 4 of 5 · your causal judgement. Nothing is pre-selected.</p>
+      <div class="steps" data-steps="4"></div>
+      <div class="cols">
+        <div>
+          <p class="fslab"><svg class="ic sm"><use href="#i-lock"/></svg> Evidence on file</p>
+          <div class="rail-card" style="margin-bottom:12px;">
+            <div class="rr"><span class="k">Temporal</span><span>Onset <span class="mono">72h</span> after dose</span></div>
+            <div class="rr"><span class="k">Dechallenge</span><span>IP interrupted · HR settling</span></div>
+            <div class="rr"><span class="k">Rechallenge</span><span style="color:var(--muted)">Not performed</span></div>
+            <div class="rr"><span class="k">Alternative cause</span><span>Hypokalaemia <span class="mono">K 3.2</span></span></div>
+            <div class="rr"><span class="k">Class effect</span><span>QT prolongation — known</span></div>
+          </div>
+          <div class="helper"><svg class="ic sm"><use href="#i-info"/></svg><span>WHO-UMC categories. The evidence above is what the record holds — the judgement is yours, and it is attributed to you.</span></div>
+        </div>
+        <div>
+          <p class="fslab"><svg class="ic sm"><use href="#i-file"/></svg> Causal relationship to IP</p>
+          <div class="f" data-f="causality">
+            <div id="causality-opts">
+              <div class="radio-opt" data-caus data-val="Certain"><span class="rd"></span><div><div class="ot">Certain</div><div class="od">Plausible time relationship. Cannot be explained by disease or other drugs. Response to withdrawal is clinically plausible.</div></div></div>
+              <div class="radio-opt" data-caus data-val="Probable / Likely"><span class="rd"></span><div><div class="ot">Probable / Likely</div><div class="od">Reasonable time relationship. Unlikely to be attributed to disease or other drugs. Reasonable response to withdrawal.</div></div></div>
+              <div class="radio-opt" data-caus data-val="Possible"><span class="rd"></span><div><div class="ot">Possible</div><div class="od">Reasonable time relationship, but could also be explained by disease or other drugs. Withdrawal information is lacking or unclear.</div></div></div>
+              <div class="radio-opt" data-caus data-val="Unlikely"><span class="rd"></span><div><div class="ot">Unlikely</div><div class="od">Time relationship makes a causal connection improbable. Disease or other drugs provide plausible explanations.</div></div></div>
+              <div class="radio-opt" data-caus data-val="Not related"><span class="rd"></span><div><div class="ot">Not related</div><div class="od">No temporal relationship to the investigational product, and a clear alternative cause is established.</div></div></div>
+            </div>
+            <div class="errnote"><svg class="ic sm"><use href="#i-alert"/></svg> Select a causality category before you continue.</div>
+            <div class="softwarn" id="causWarn" style="display:none;"><svg class="ic sm"><use href="#i-alert"/></svg><span><b>This contradicts the SUSAR classification.</b> A SUSAR requires a reasonable possibility of a causal relationship. If the event is not related, revisit the classification before submitting — you can still proceed, and the discrepancy will be recorded.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot" style="margin-top:18px;padding:16px 0 0;border-top:1px solid var(--line);background:none;"><button class="btn ghost" data-goto="v-sae3"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Back</button><button class="btn primary" data-next="v-decl">Next: Declaration <svg class="ic sm"><use href="#i-arrow-r"/></svg></button></div>
+    </div></section>
+
+    <!-- V7 DECLARATION -->
+    <section class="view" id="v-decl"><div class="main">
+      <span class="back" data-goto="v-sae4" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:12px;"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Causality</span>
+      <h2 class="h1">Declaration</h2>
+      <p class="sub">Step 5 of 5 · review the summary and confirm. Submit stays disabled until all three are checked.</p>
+      <div class="steps" data-steps="5"></div>
+      <div class="cols">
+        <div class="card" style="padding:16px 18px;">
+          <p class="fslab">Report summary</p>
+          <div class="sumrow"><span class="k">Event</span><span class="v">Grade 3 arrhythmia</span></div>
+          <div class="sumrow"><span class="k">Classification</span><span class="v">SUSAR</span></div>
+          <div class="sumrow"><span class="k">Onset</span><span class="v mono">22 Jun · 72h post-dose</span></div>
+          <div class="sumrow"><span class="k">Seriousness</span><span class="v" data-sum="serious">—</span></div>
+          <div class="sumrow"><span class="k">Action taken with IP</span><span class="v" data-sum="action">—</span></div>
+          <div class="sumrow"><span class="k">Outcome</span><span class="v" data-sum="outcome">—</span></div>
+          <div class="sumrow"><span class="k">Causality</span><span class="v" data-sum="causality">—</span></div>
+          <div class="sumrow"><span class="k">Recipient</span><span class="v">DCGI</span></div>
+        </div>
+        <div>
+          <p class="fslab">Confirmations required</p>
+          <label class="declchk" data-decl><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> The information in this report is accurate to the best of my knowledge.</label>
+          <label class="declchk" data-decl><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> I have reviewed the clinical assessment and causality.</label>
+          <label class="declchk" data-decl><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> I authorise submission of this SAE report to the DCGI.</label>
+          <button class="btn disabled" id="submitBtn" style="width:100%;margin-top:8px;" disabled>Submit report</button>
+          <p id="submitHint" style="font-size:11.5px;color:var(--muted);margin-top:8px;">Check all three to enable submission.</p>
+        </div>
+      </div>
+    </div></section>
+
+    <!-- V8 PAUSE -->
+    <section class="view" id="v-pause">
+      <div class="phead"><span class="back" data-goto="v-decl"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Report</span><div><span class="pid">Pause enrollment</span> <span class="pmeta">· Site 3, Mumbai · ONCO-P3-DEL</span></div></div>
+      <div class="pwarn"><svg class="ic sm"><use href="#i-alert"/></svg> This affects live enrollment and notifies stakeholders. Review the impact before confirming.</div>
+      <div class="pbody">
+        <div class="pl">
+          <div class="f"><span class="fl">Rationale for pause <span class="req">*</span></span><textarea class="inp">SUSAR (Grade 3 cardiac arrhythmia) confirmed at Site 3 with QTc prolongation. Pausing enrollment pending safety review.</textarea><div class="charhint"><span class="ok">Minimum met · 148 characters</span><span style="color:var(--muted)">min 100</span></div></div>
+          <div class="f"><span class="fl">Scope</span><div class="radio-opt sel"><span class="rd"></span><div><div class="ot">Halt new enrollment only</div><div class="od">Enrolled participants continue under monitoring</div></div></div><div class="radio-opt"><span class="rd"></span><div><div class="ot">Halt all procedures</div></div></div></div>
+          <label class="chk on"><span class="box"><svg class="ic sm"><use href="#i-check"/></svg></span> I confirm I am authorised to pause enrollment and understand this is logged to the audit trail.</label>
+        </div>
+        <div class="pr">
+          <p class="fslab" style="margin-bottom:3px;">Impact preview</p>
+          <span class="impl-live"><span class="live"></span>Live — updates as you change options</span>
+          <div class="imp crit"><span class="ii"><svg class="ic sm"><use href="#i-pause"/></svg></span><div><div class="it">Site 3 enrollment</div><div class="id">New participants blocked</div></div><span class="iv" style="color:var(--alert)">Paused</span></div>
+          <div class="imp"><span class="ii"><svg class="ic sm"><use href="#i-users"/></svg></span><div><div class="it">Enrollment target</div><div class="id">Trial-wide revision</div></div><span class="iv"><span class="old">200</span> 186</span></div>
+          <div class="imp"><span class="ii"><svg class="ic sm"><use href="#i-users2"/></svg></span><div><div class="it">Participants affected</div><div class="id">Mid-screening</div></div><span class="iv">3</span></div>
+          <div class="imp"><span class="ii"><svg class="ic sm"><use href="#i-bell"/></svg></span><div><div class="it">Notifications</div><div class="id">Sent on confirm</div></div><span class="iv">4</span></div>
+          <div class="chips"><span class="c">Medical monitor</span><span class="c">Site 3 coordinator</span><span class="c">Sponsor safety</span><span class="c">DCGI liaison</span></div>
+        </div>
+      </div>
+      <div class="foot"><span class="txt">Rationale and confirmation complete.</span><button class="btn danger" data-goto="v-updated">Pause Site 3 enrollment</button></div>
+    </section>
+
+    <!-- V9 UPDATED DASHBOARD -->
+    <section class="view" id="v-updated"><div class="main">
+      <div class="success-banner"><div class="sc"><svg class="ic"><use href="#i-check"/></svg></div><div><h3>SUSAR handled for P-3042</h3><p>Classified · SAE report filed to DCGI · Site 3 enrollment paused · Dr. Rajan notified. The urgent work is done.</p></div></div>
+      <div class="stats">
+        <div class="stat"><div class="l">Active trials</div><div class="v">3</div></div>
+        <div class="stat warn"><div class="l">Safety events open</div><div class="v">1</div></div>
+        <div class="stat"><div class="l">Deadlines this week</div><div class="v">5</div></div>
+        <div class="stat"><div class="l">Sites active</div><div class="v">6 <span style="font-size:12px;color:var(--muted);font-weight:500;">of 7</span></div></div>
+      </div>
+      <div class="split">
+        <div class="card"><div class="panel-h">Trials</div><table><thead><tr><th>Trial</th><th>Phase</th><th>Enrollment</th><th>Risk</th><th>Status</th></tr></thead><tbody>
+          <tr><td style="font-weight:600;">ONCO-P3-DEL</td><td class="mono">P3</td><td class="mono">186/186</td><td><span class="risk high"><span class="d"></span>High</span></td><td><span class="paused-tag">Site 3 paused</span></td></tr>
+          <tr><td style="font-weight:600;">CARD-P2-MUM</td><td class="mono">P2</td><td class="mono">84/120</td><td><span class="risk mod"><span class="d"></span>Moderate</span></td><td style="font-size:12.5px;color:var(--soft);">Active</td></tr>
+        </tbody></table></div>
+        <div class="card"><div class="panel-h">Recent activity</div><div class="feed" style="padding:6px 0;">
+          <div class="fi ok"><div class="fic"><svg class="ic sm"><use href="#i-check"/></svg></div><div>Site 3 enrollment paused<div class="ft">2 min ago</div></div></div>
+          <div class="fi ok"><div class="fic"><svg class="ic sm"><use href="#i-file"/></svg></div><div>SAE report filed — P-3042<div class="ft">8 min ago</div></div></div>
+          <div class="fi ok"><div class="fic"><svg class="ic sm"><use href="#i-shield"/></svg></div><div>Classified as SUSAR<div class="ft">14 min ago</div></div></div>
+        </div></div>
+      </div>
+      <div style="margin-top:18px;display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--soft);"><b>You've completed both workflows.</b> Meera has done what was urgent.</span><button class="btn primary" data-restart style="margin-left:auto;"><svg class="ic sm"><use href="#i-restart"/></svg> Restart prototype</button></div>
+    </div></section>
+
+  </div>
+</div>
+
+<button class="hotspot-toggle" data-hotspot-toggle aria-pressed="true"><span class="dot"></span><span class="lbl">Clickable areas: on</span></button>
+
+<script>
+(function(){
+  var meta = {
+    'v-dashboard':{nav:'dashboard',flow:'Workflow 1 · Assess & classify',scr:'Dashboard',i:0},
+    'v-case':{nav:'participants',flow:'Workflow 1 · Assess & classify',scr:'Participant case view',i:1},
+    'v-susar':{nav:'participants',flow:'Workflow 1 · Assess & classify',scr:'SUSAR classification',i:2},
+    'v-done':{nav:'participants',flow:'Workflow 1 · Assess & classify',scr:'Classified (done-state)',i:3},
+    'v-collab':{nav:'participants',flow:'Workflow 2 · Report & contain',scr:'Collaborative review',i:4},
+    'v-sae1':{nav:'reports',flow:'Workflow 2 · Report & contain',scr:'SAE report · Event details',i:5},
+    'v-sae2':{nav:'reports',flow:'Workflow 2 · Report & contain',scr:'SAE report · Patient information',i:6},
+    'v-sae3':{nav:'reports',flow:'Workflow 2 · Report & contain',scr:'SAE report · Clinical assessment',i:7},
+    'v-sae4':{nav:'reports',flow:'Workflow 2 · Report & contain',scr:'SAE report · Causality',i:8},
+    'v-decl':{nav:'reports',flow:'Workflow 2 · Report & contain',scr:'Declaration',i:9},
+    'v-pause':{nav:'trials',flow:'Workflow 2 · Report & contain',scr:'Site enrollment pause',i:10},
+    'v-updated':{nav:'dashboard',flow:'Workflow 2 · Report & contain',scr:'Updated dashboard',i:11}
+  };
+  var TOTAL=12;
+  var stack=['v-dashboard'];
+
+  /* ---- SAE wizard: 5 steps, one view each ---- */
+  var STEPS=[
+    {n:1,label:'Event',view:'v-sae1'},
+    {n:2,label:'Patient',view:'v-sae2'},
+    {n:3,label:'Clinical assessment',view:'v-sae3'},
+    {n:4,label:'Causality',view:'v-sae4'},
+    {n:5,label:'Declaration',view:'v-decl'}
+  ];
+  // Steps 1–3 ship pre-filled from the record so the flow can be clicked straight
+  // through; clear a required field and Next will block. Causality starts empty by
+  // design — the PI's judgement is never pre-selected for them.
+  var report={serious:['Life-threatening'],action:'Drug interrupted',history:true,narrative:true,outcome:'Recovering / resolving',causality:''};
+
+  var CHECK='<svg class="ic sm"><use href="#i-check"/></svg>';
+  function drawSteps(){
+    document.querySelectorAll('.steps[data-steps]').forEach(function(bar){
+      var cur=+bar.getAttribute('data-steps'), html='';
+      STEPS.forEach(function(s,idx){
+        if(idx) html+='<div class="sline'+(s.n<=cur?' done':'')+'"></div>';
+        var done=s.n<cur;
+        html+='<div class="step'+(done?' done can':s.n===cur?' cur':'')+'"'
+            + (done?' data-step-goto="'+s.view+'"':'')+'>'
+            + '<span class="sc">'+(done?CHECK:s.n)+'</span> '+s.label+'</div>';
+      });
+      bar.innerHTML=html;
+    });
+  }
+
+  function fieldEl(view,name){ return document.querySelector('#'+view+' [data-f="'+name+'"]'); }
+  function setErr(view,name,bad){
+    var f=fieldEl(view,name); if(!f)return;
+    f.classList.toggle('err',bad);
+  }
+
+  // Reads the live DOM so validation reflects what the PI actually typed/selected.
+  function sync(){
+    var a=document.getElementById('f-action'), o=document.getElementById('f-outcome');
+    var h=document.getElementById('f-history'), n=document.getElementById('f-narrative');
+    if(a) report.action=a.value;
+    if(o) report.outcome=o.value;
+    if(h) report.history=h.value.trim().length>0;
+    if(n) report.narrative=n.value.trim().length>0;
+    report.serious=Array.prototype.map.call(document.querySelectorAll('#v-sae1 [data-opt="serious"].on'),function(el){return el.getAttribute('data-val');});
+  }
+
+  // Validate on Next — never on blur. Returns true when the step may advance.
+  function validate(view){
+    sync();
+    var ok=true;
+    if(view==='v-sae1'){
+      var badS=report.serious.length===0, badA=!report.action;
+      setErr(view,'serious',badS); setErr(view,'action',badA);
+      ok=!badS&&!badA;
+    } else if(view==='v-sae2'){
+      setErr(view,'history',!report.history); ok=report.history;
+    } else if(view==='v-sae3'){
+      var badN=!report.narrative, badO=!report.outcome;
+      setErr(view,'narrative',badN); setErr(view,'outcome',badO);
+      ok=!badN&&!badO;
+    } else if(view==='v-sae4'){
+      setErr(view,'causality',!report.causality); ok=!!report.causality;
+    }
+    if(!ok){
+      var first=document.querySelector('#'+view+' .f.err');
+      if(first) first.scrollIntoView({block:'center',behavior:'smooth'});
+    }
+    return ok;
+  }
+
+  function fillSummary(){
+    sync();
+    var vals={
+      serious:report.serious.length?report.serious.join(' · '):'',
+      action:report.action, outcome:report.outcome, causality:report.causality
+    };
+    document.querySelectorAll('#v-decl [data-sum]').forEach(function(el){
+      var v=vals[el.getAttribute('data-sum')];
+      el.textContent=v||'Not recorded';
+      el.classList.toggle('pend',!v);
+    });
+  }
+
+  function render(){
+    var id=stack[stack.length-1];
+    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id===id);});
+    var m=meta[id]||{};
+    document.querySelectorAll('.nav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-nav')===m.nav);});
+    if(id==='v-decl') fillSummary();
+    window.scrollTo(0,0);
+    var stg=document.querySelector('.stage'); if(stg) stg.scrollTop=0;
+  }
+  function goto(id){ if(!meta[id])return; stack.push(id); render(); }
+  function back(){ if(stack.length>1) stack.pop(); render(); }
+  function restart(){
+    // Causality is held in JS, not in the DOM — without this the next run through
+    // would show an empty step 4 that still passes validation.
+    report.causality='';
+    document.querySelectorAll('#v-sae4 [data-caus]').forEach(function(o){o.classList.remove('sel');});
+    document.getElementById('causWarn').style.display='none';
+    document.querySelectorAll('.f.err').forEach(function(f){f.classList.remove('err');});
+    document.querySelectorAll('#v-decl [data-decl].on').forEach(function(d){d.classList.remove('on');});
+    setSubmit(false,document.querySelectorAll('#v-decl [data-decl]').length);
+    stack=['v-dashboard']; render();
+  }
+
+  document.addEventListener('click',function(e){
+    // wizard Next — validates the current step before it will advance
+    var nx=e.target.closest('[data-next]');
+    if(nx){ var cur=stack[stack.length-1];
+      if(validate(cur)) goto(nx.getAttribute('data-next'));
+      return; }
+    // stepper: jump back to a completed step
+    var sj=e.target.closest('[data-step-goto]');
+    if(sj){ goto(sj.getAttribute('data-step-goto')); return; }
+    var g=e.target.closest('[data-goto]'); if(g){ goto(g.getAttribute('data-goto')); return; }
+    if(e.target.closest('[data-back]')){ back(); return; }
+    if(e.target.closest('[data-restart]')){ restart(); return; }
+    if(e.target.closest('[data-start]')){ document.getElementById('intro').style.display='none'; return; }
+    var ht=e.target.closest('[data-hotspot-toggle]');
+    if(ht){ var on=document.body.classList.toggle('hotspots'); ht.setAttribute('aria-pressed',on); ht.querySelector('.lbl').textContent='Clickable areas: '+(on?'on':'off'); return; }
+    // step 1 · seriousness criteria (multi-select)
+    var oc=e.target.closest('[data-opt]');
+    if(oc){ oc.classList.toggle('on'); sync();
+      if(report.serious.length) setErr('v-sae1','serious',false);
+      return; }
+    // step 4 · causality (single select, nothing pre-selected)
+    var c=e.target.closest('[data-caus]');
+    if(c){ document.querySelectorAll('[data-caus]').forEach(function(o){o.classList.remove('sel');});
+      c.classList.add('sel');
+      report.causality=c.getAttribute('data-val');
+      setErr('v-sae4','causality',false);
+      var w=document.getElementById('causWarn');
+      var contradicts=(report.causality==='Unlikely'||report.causality==='Not related');
+      w.style.display=contradicts?'flex':'none';
+      return; }
+    // susar radio select
+    var r=e.target.closest('[data-radio]');
+    if(r){ r.parentNode.querySelectorAll('[data-radio]').forEach(function(o){o.classList.remove('sel');}); r.classList.add('sel'); return; }
+    // declaration checkboxes
+    var d=e.target.closest('[data-decl]');
+    if(d){ d.classList.toggle('on');
+      var all=document.querySelectorAll('#v-decl [data-decl]').length;
+      var on=document.querySelectorAll('#v-decl [data-decl].on').length;
+      setSubmit(on===all, all-on);
+      return; }
+  });
+
+  function setSubmit(ready,remaining){
+    var btn=document.getElementById('submitBtn'), hint=document.getElementById('submitHint');
+    btn.classList.toggle('disabled',!ready);
+    btn.classList.toggle('primary',ready);   // without this it enables but still reads as dead
+    btn.disabled=!ready;
+    if(ready) btn.setAttribute('data-goto','v-pause'); else btn.removeAttribute('data-goto');
+    hint.textContent=ready
+      ? 'Signed as Dr. Meera Nair · PI. Submission is logged to the audit trail.'
+      : 'Check all three to enable submission — '+remaining+' remaining.';
+  }
+
+  // Errors are raised on Next, but clear the moment the PI fixes the field —
+  // leaving a red field red while it holds valid input is its own usability bug.
+  document.addEventListener('input',clearIfFixed);
+  document.addEventListener('change',clearIfFixed);
+  function clearIfFixed(e){
+    var f=e.target.closest('.f.err'); if(!f)return;
+    var view=e.target.closest('.view').id, name=f.getAttribute('data-f');
+    sync();
+    var okNow={serious:report.serious.length>0,action:!!report.action,history:report.history,
+               narrative:report.narrative,outcome:!!report.outcome,causality:!!report.causality}[name];
+    if(okNow) setErr(view,name,false);
+  }
+
+  // preselect SUSAR option for convenience
+  var first=document.querySelector('#v-susar [data-radio]'); if(first) first.classList.add('sel');
+  drawSteps();
+  render();
+})();
+</script>
+</body>
+</html>

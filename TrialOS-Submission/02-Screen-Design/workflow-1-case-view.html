@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrialOS · Participant Case View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pg-muted:#6b7b7a;--pg-line:#e4ebea;--pg-bg:#eef2f1;
+    --ink:#0c1f1e;--soft:#3a4f4d;--muted:#647775;--faint:#8a9a98;--line:#e2eae9;--card:#fff;--bg:#f5f8f8;--field:#eef3f2;
+    --acc:#013A40;--keppel:#5AA698;--keppel-soft:#e7f2ef;--acc-soft:#e7f2ef;--info:#2f6d8a;--info-soft:#e5eff4;
+    --caut:#b67912;--caut-soft:#fbf1de;--alert:#bb3326;--alert-soft:#fbeae8;--alert-line:#f0c4bd;--success:#2f7155;
+    --sidebar:#012326;--sidebar-fg:#bcd2ce;--sidebar-dim:#6f8b87;--sidebar-active:#013A40;
+    --shadow:0 1px 2px rgba(1,35,38,.05),0 6px 22px rgba(1,35,38,.05);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--pg-bg);color:#141a1c;font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 28px;}
+  .mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;}
+  svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  svg.ic.sm{width:14px;height:14px;}
+
+  header.pg{padding:54px 0 18px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--pg-muted);font-weight:600;}
+  header.pg h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.02em;margin:12px 0 8px;font-weight:700;}
+  header.pg p{max-width:76ch;color:#43514f;font-size:15px;margin:0;}
+
+  .win{border-radius:14px;overflow:hidden;box-shadow:0 14px 48px rgba(20,26,28,.15);border:1px solid rgba(0,0,0,.08);margin:14px 0 40px;}
+  .win-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#e9edec;border-bottom:1px solid rgba(0,0,0,.06);}
+  .win-bar .dot{width:11px;height:11px;border-radius:50%;}
+  .win-url{margin-left:12px;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:#7a8a88;background:#fff;border-radius:6px;padding:4px 12px;flex:1;max-width:360px;}
+
+  .app{display:grid;grid-template-columns:210px 1fr;background:var(--bg);}
+  .sidebar{background:var(--sidebar);color:var(--sidebar-fg);display:flex;flex-direction:column;padding:18px 12px;}
+  .brand{display:flex;align-items:center;gap:9px;padding:6px 8px 20px;}
+  .brand .logo{width:28px;height:28px;border-radius:7px;background:var(--keppel);display:grid;place-items:center;color:#012326;}
+  .brand b{color:#fff;font-size:16px;font-weight:700;letter-spacing:-.01em;}
+  .nav-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--sidebar-dim);padding:12px 10px 6px;}
+  .nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;color:var(--sidebar-fg);text-decoration:none;font-size:13px;font-weight:500;margin-bottom:1px;}
+  .nav a .ic{color:var(--keppel);}
+  .nav a.active{background:var(--sidebar-active);color:#fff;}
+  .side-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;display:flex;align-items:center;gap:9px;padding-left:8px;}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--keppel);color:#012326;display:grid;place-items:center;font-weight:700;font-size:12px;}
+  .side-foot .nm{color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;}
+  .side-foot .rl{color:var(--sidebar-dim);font-size:11px;}
+
+  .main{min-width:0;display:flex;flex-direction:column;}
+  /* participant header */
+  .phead{display:flex;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid var(--line);background:#fff;}
+  .phead .back{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;}
+  .phead .pid{font-weight:700;font-size:19px;letter-spacing:-.01em;}
+  .phead .pmeta{color:var(--muted);font-size:12.5px;}
+  .risk{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:100px;background:var(--alert-soft);color:var(--alert);border:1px solid var(--alert-line);}
+  .risk .d{width:7px;height:7px;border-radius:50%;background:var(--alert);}
+  .dose{font-size:12.5px;color:var(--soft);}
+  .dose b{color:var(--ink);}
+  .phead .right{margin-left:auto;display:flex;gap:10px;}
+  .ibbtn{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer;}
+
+  .content{display:grid;grid-template-columns:236px 1fr;gap:20px;padding:20px 24px 22px;}
+  /* left rail */
+  .rail-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:15px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .rail-card h4{margin:0 0 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .vt{position:relative;padding-left:20px;}
+  .vt .v{position:relative;padding:0 0 14px;font-size:13px;}
+  .vt .v:last-child{padding-bottom:0;}
+  .vt .v::before{content:"";position:absolute;left:-20px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid #fff;z-index:1;}
+  .vt .v.ok::before{background:var(--keppel);} .vt .v.caut::before{background:var(--caut);} .vt .v.crit::before{background:var(--alert);}
+  .vt::before{content:"";position:absolute;left:-15px;top:4px;bottom:10px;width:2px;background:var(--line);}
+  .vt .v .vn{font-weight:600;} .vt .v .vd{color:var(--muted);font-size:11.5px;}
+  .vt .v.crit .vn{color:var(--alert);}
+  .med{display:flex;align-items:center;gap:9px;font-size:13px;padding:6px 0;}
+  .med + .med{border-top:1px solid var(--line);}
+  .med .pill{font-size:10px;font-weight:600;padding:2px 7px;border-radius:100px;background:var(--acc-soft);color:var(--acc);}
+  .comp{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:5px 0;}
+  .comp .tick{width:17px;height:17px;border-radius:5px;background:var(--keppel-soft);color:var(--keppel);display:grid;place-items:center;flex:none;}
+  .comp.warn .tick{background:var(--caut-soft);color:var(--caut);}
+
+  /* main tabbed panel */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;}
+  .tab{font:inherit;font-size:13.5px;font-weight:500;color:var(--muted);background:none;border:0;padding:9px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+  .tab.active{color:var(--ink);font-weight:600;border-bottom-color:var(--acc);}
+  .tab .n{font-size:10px;background:var(--alert);color:#fff;border-radius:100px;padding:0 6px;margin-left:5px;font-family:"JetBrains Mono",monospace;}
+
+  .block-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow);}
+  .block-card h3{margin:0 0 4px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px;}
+  .block-card .sub{font-size:12.5px;color:var(--muted);margin:0 0 16px;}
+
+  /* event sequence */
+  .seq{display:flex;align-items:stretch;gap:0;}
+  .seq .node{flex:1;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:center;}
+  .seq .node.crit{background:var(--alert-soft);border-color:var(--alert-line);}
+  .seq .node .nl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+  .seq .node.crit .nl{color:var(--alert);}
+  .seq .node .nv{font-size:14px;font-weight:600;margin-top:3px;}
+  .seq .node.crit .nv{color:var(--alert);}
+  .seq .arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px;color:var(--muted);}
+  .seq .arrow .t{font-size:10px;font-family:"JetBrains Mono",monospace;margin-bottom:2px;}
+
+  /* hr chart */
+  .chart-wrap{display:flex;gap:20px;align-items:flex-end;}
+  .chart{flex:1;}
+  .xaxis{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:"JetBrains Mono",monospace;margin-top:6px;}
+  .xaxis .crit{color:var(--alert);font-weight:600;}
+  .chart-legend{font-size:11.5px;color:var(--soft);}
+  .chart-legend .row{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+  .chart-legend .dot{width:9px;height:9px;border-radius:50%;}
+
+  /* lab table */
+  table{width:100%;border-collapse:collapse;}
+  thead th{text-align:left;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--line);}
+  tbody td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:13px;}
+  tbody tr:last-child td{border-bottom:0;}
+  .lab-name{font-weight:600;}
+  .trend{display:inline-flex;align-items:center;gap:4px;font-family:"JetBrains Mono",monospace;font-weight:600;}
+  .flag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:100px;}
+  .flag .d{width:6px;height:6px;border-radius:50%;}
+  .flag.crit{background:var(--alert-soft);color:var(--alert);} .flag.crit .d{background:var(--alert);}
+  .flag.warn{background:var(--caut-soft);color:var(--caut);} .flag.warn .d{background:var(--caut);}
+  .flag.ok{background:var(--keppel-soft);color:#2c7a6b;} .flag.ok .d{background:var(--keppel);}
+  .val-crit{color:var(--alert);font-weight:600;} .val-warn{color:var(--caut);font-weight:600;}
+
+  /* footer CTA */
+  .case-foot{display:flex;align-items:center;gap:14px;padding:16px 24px;border-top:1px solid var(--line);background:#fff;}
+  .case-foot .txt{font-size:13px;color:var(--soft);}
+  .case-foot .txt b{color:var(--ink);}
+  .btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:600;border-radius:9px;padding:12px 18px;border:1px solid transparent;cursor:pointer;}
+  .btn.primary{background:var(--acc);color:#fff;margin-left:auto;} .btn.primary:hover{background:#012e33;}
+
+  footer{padding:0 0 70px;}
+  footer .note{background:#fff;border:1px solid var(--pg-line);border-left:3px solid var(--keppel);border-radius:10px;padding:15px 18px;font-size:13.5px;color:#43514f;max-width:82ch;}
+
+  @media (max-width:900px){.app{grid-template-columns:1fr;} .sidebar{flex-direction:row;flex-wrap:wrap;} .nav{display:flex;flex-wrap:wrap;} .nav-label,.side-foot{display:none;} .content{grid-template-columns:1fr;} .chart-wrap{flex-direction:column;align-items:stretch;}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.5L4.7 20.5a1 1 0 0 0 .9 1.5h12.8a1 1 0 0 0 .9-1.5L14 9.5V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m5 12 7 7 7-7"/></symbol>
+</defs></svg>
+
+<header class="pg"><div class="wrap">
+  <div class="eyebrow">Workflow 1 · Assess &amp; classify · Screen 2</div>
+  <h1>Participant Case View</h1>
+  <p>The full clinical picture at the moment of the event — the step between the dashboard alert and the SUSAR decision. The design challenge is the one the brief names: make dangerous data <em>look</em> dangerous instead of hiding it in a flat table.</p>
+</div></header>
+
+<div class="wrap">
+  <div class="win">
+    <div class="win-bar"><span class="dot" style="background:#f2685f"></span><span class="dot" style="background:#f5bf4f"></span><span class="dot" style="background:#62c554"></span><span class="win-url">trialos.app / case / P-3042</span></div>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px;height:16px;stroke-width:2.4"><use href="#i-flask"/></svg></span><b>TrialOS</b></div>
+        <div class="nav-label">Operations</div>
+        <nav class="nav">
+          <a href="#"><svg class="ic"><use href="#i-dash"/></svg> Dashboard</a>
+          <a href="#" class="active"><svg class="ic"><use href="#i-users"/></svg> Participants</a>
+          <a href="#"><svg class="ic"><use href="#i-flask"/></svg> Trials</a>
+          <a href="#"><svg class="ic"><use href="#i-file"/></svg> Reports</a>
+        </nav>
+        <div class="side-foot"><span class="avatar">MN</span><div><div class="nm">Dr. Meera Nair</div><div class="rl">Principal Investigator</div></div></div>
+      </aside>
+
+      <div class="main">
+        <!-- participant header -->
+        <div class="phead">
+          <span class="back"><svg class="ic sm"><use href="#i-arrow-l"/></svg> Dashboard</span>
+          <div><span class="pid">P-3042</span> <span class="pmeta">· ONCO-P3-DEL · Site 3, Mumbai</span></div>
+          <span class="risk"><span class="d"></span>High risk</span>
+          <span class="dose">Dose status: <b>Interrupted</b> · Last dose <span class="mono">19 Jun</span></span>
+          <div class="right"><button class="ibbtn"><svg class="ic sm"><use href="#i-book"/></svg> Investigator's Brochure</button></div>
+        </div>
+
+        <div class="content">
+          <!-- LEFT RAIL -->
+          <div>
+            <div class="rail-card">
+              <h4>Visit timeline</h4>
+              <div class="vt">
+                <div class="v ok"><div class="vn">Screening</div><div class="vd mono">02 Feb 2026</div></div>
+                <div class="v ok"><div class="vn">Week 2</div><div class="vd mono">16 Feb 2026</div></div>
+                <div class="v ok"><div class="vn">Week 6</div><div class="vd mono">16 Mar 2026</div></div>
+                <div class="v caut"><div class="vn">Week 12</div><div class="vd mono">27 Apr 2026</div></div>
+                <div class="v crit"><div class="vn">Week 18 · AE</div><div class="vd mono">22 Jun 2026</div></div>
+              </div>
+            </div>
+            <div class="rail-card">
+              <h4>Active medications</h4>
+              <div class="med"><svg class="ic sm" style="color:var(--muted)"><use href="#i-pill"/></svg> Investigational product <span class="pill" style="margin-left:auto;">IP</span></div>
+              <div class="med"><svg class="ic sm" style="color:var(--muted)"><use href="#i-pill"/></svg> Metformin 500mg</div>
+              <div class="med"><svg class="ic sm" style="color:var(--muted)"><use href="#i-pill"/></svg> Amlodipine 5mg</div>
+            </div>
+            <div class="rail-card">
+              <h4>Protocol compliance</h4>
+              <div class="comp"><span class="tick"><svg class="ic sm"><use href="#i-check"/></svg></span> Consent on file</div>
+              <div class="comp"><span class="tick"><svg class="ic sm"><use href="#i-check"/></svg></span> Eligibility confirmed</div>
+              <div class="comp"><span class="tick"><svg class="ic sm"><use href="#i-check"/></svg></span> Visits 1–4 completed</div>
+              <div class="comp warn"><span class="tick"><svg class="ic sm"><use href="#i-alert"/></svg></span> AE reporting in progress</div>
+            </div>
+          </div>
+
+          <!-- MAIN TABBED -->
+          <div>
+            <div class="tabs">
+              <button class="tab active">Adverse event <span class="n">1</span></button>
+              <button class="tab">Lab results</button>
+              <button class="tab">Clinical notes</button>
+            </div>
+
+            <!-- event sequence -->
+            <div class="block-card">
+              <h3><svg class="ic sm" style="color:var(--muted)"><use href="#i-activity"/></svg> Event sequence</h3>
+              <p class="sub">The order of events, from the dose to when the adverse event started.</p>
+              <div class="seq">
+                <div class="node"><div class="nl">Dose</div><div class="nv mono">19 Jun · 07:00</div></div>
+                <div class="arrow"><span class="t">72h</span><svg class="ic sm"><use href="#i-arrow-r"/></svg></div>
+                <div class="node crit"><div class="nl">AE onset</div><div class="nv">Arrhythmia</div></div>
+                <div class="arrow"><span class="t">+0h</span><svg class="ic sm"><use href="#i-arrow-r"/></svg></div>
+                <div class="node crit"><div class="nl">Vitals</div><div class="nv mono">HR 142 · QTc 488</div></div>
+              </div>
+            </div>
+
+            <!-- HR trend -->
+            <div class="block-card">
+              <h3><svg class="ic sm" style="color:var(--muted)"><use href="#i-activity"/></svg> Heart rate trend</h3>
+              <p class="sub">Across all visits — the Week 18 spike lines up with the event.</p>
+              <div class="chart-wrap">
+                <div class="chart">
+                  <svg width="100%" height="130" viewBox="0 0 440 130" preserveAspectRatio="none">
+                    <line x1="0" y1="40" x2="440" y2="40" stroke="#eef3f2" stroke-width="1"/>
+                    <line x1="0" y1="80" x2="440" y2="80" stroke="#eef3f2" stroke-width="1"/>
+                    <line x1="0" y1="110" x2="440" y2="110" stroke="#eef3f2" stroke-width="1"/>
+                    <polyline points="20,100 120,104 220,98 320,94 400,22" fill="none" stroke="#5AA698" stroke-width="2.5"/>
+                    <circle cx="20" cy="100" r="3.5" fill="#5AA698"/>
+                    <circle cx="120" cy="104" r="3.5" fill="#5AA698"/>
+                    <circle cx="220" cy="98" r="3.5" fill="#5AA698"/>
+                    <circle cx="320" cy="94" r="3.5" fill="#5AA698"/>
+                    <circle cx="400" cy="22" r="5" fill="#bb3326"/>
+                    <text x="400" y="14" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#bb3326">142</text>
+                  </svg>
+                  <div class="xaxis"><span>Screen</span><span>W2</span><span>W6</span><span>W12</span><span class="crit">W18 ▲</span></div>
+                </div>
+                <div class="chart-legend">
+                  <div class="row"><span class="dot" style="background:#5AA698"></span> Baseline range<br>72–82 bpm</div>
+                  <div class="row"><span class="dot" style="background:#bb3326"></span> <b style="color:var(--alert)">Spike · 142 bpm</b></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- lab correlation -->
+            <div class="block-card">
+              <h3><svg class="ic sm" style="color:var(--muted)"><use href="#i-activity"/></svg> Lab correlation at event</h3>
+              <p class="sub">Key values at the time of the event, with the trend and normal range.</p>
+              <table>
+                <thead><tr><th>Analyte</th><th>At event</th><th>Reference</th><th>Trend</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td class="lab-name">QTc interval</td><td class="mono val-crit">488 ms</td><td class="mono" style="color:var(--muted)">&lt; 470 ms</td><td><span class="trend val-crit"><svg class="ic sm"><use href="#i-up"/></svg></span></td><td><span class="flag crit"><span class="d"></span>Critical</span></td></tr>
+                  <tr><td class="lab-name">Potassium</td><td class="mono val-warn">3.2 mmol/L</td><td class="mono" style="color:var(--muted)">3.5–5.1</td><td><span class="trend val-warn"><svg class="ic sm"><use href="#i-down"/></svg></span></td><td><span class="flag warn"><span class="d"></span>Low</span></td></tr>
+                  <tr><td class="lab-name">Magnesium</td><td class="mono val-warn">1.6 mg/dL</td><td class="mono" style="color:var(--muted)">1.7–2.2</td><td><span class="trend val-warn"><svg class="ic sm"><use href="#i-down"/></svg></span></td><td><span class="flag warn"><span class="d"></span>Low</span></td></tr>
+                  <tr><td class="lab-name">Troponin I</td><td class="mono">0.03 ng/mL</td><td class="mono" style="color:var(--muted)">&lt; 0.04</td><td><span class="trend" style="color:var(--muted)">—</span></td><td><span class="flag ok"><span class="d"></span>Normal</span></td></tr>
+                  <tr><td class="lab-name">Creatinine</td><td class="mono">0.9 mg/dL</td><td class="mono" style="color:var(--muted)">0.6–1.2</td><td><span class="trend" style="color:var(--muted)">—</span></td><td><span class="flag ok"><span class="d"></span>Normal</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- footer CTA into SUSAR -->
+        <div class="case-foot">
+          <div class="txt"><b>Grade 3 cardiac arrhythmia</b> · not listed in IB v4.2 · reporting deadline in <span class="mono" style="color:var(--alert);font-weight:600;">4h 12m</span></div>
+          <button class="btn primary">Classify adverse event <svg class="ic sm"><use href="#i-arrow-r"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="note"><b>Where this sits:</b> Dashboard alert → <b>Participant Case View</b> → SUSAR Classification → done-state. The "Classify adverse event" button takes you to the main screen. Next up: the Workflow 2 screens (Collaborative Review, SAE report, Enrollment Pause, Updated Dashboard), then linking it all into the clickable prototype.</div>
+  </footer>
+</div>
+
+</body>
+</html>
